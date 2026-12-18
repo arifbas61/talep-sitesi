@@ -146,7 +146,7 @@ export default function Yasal({ loaderData }: Route.ComponentProps) {
       </section>
       <div className="mt-8 space-y-8">
         {doc.sections.map((s) => (
-          <section key={s.h}>
+          <section key={s.h} id={s.h === "Çerezler" ? "cerezler" : undefined}>
             <h2 className="text-lg font-bold text-ink">{s.h}</h2>
             {s.p.map((p) => (
               <p key={p.slice(0, 40)} className="mt-2 leading-relaxed text-slate-600">{p}</p>

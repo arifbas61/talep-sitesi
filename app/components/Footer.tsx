@@ -34,7 +34,8 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-white/60">
             <li><Link to="/kvkk" className="hover:text-white">KVKK aydınlatma metni</Link></li>
             <li><Link to="/kullanim-kosullari" className="hover:text-white">Kullanım koşulları</Link></li>
-            <li>Çerez politikası</li>
+            <li><Link to="/kvkk#cerezler" className="hover:text-white">Çerez politikası</Link></li>
+            <li><a href={`mailto:${"info@birtalep.com"}`} className="hover:text-white">İletişim: info@birtalep.com</a></li>
           </ul>
         </div>
       </div>
