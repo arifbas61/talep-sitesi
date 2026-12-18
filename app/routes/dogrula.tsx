@@ -5,6 +5,7 @@ import { SITE } from "~/config";
 import { requests, users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { consumeVerificationToken } from "~/lib/auth.server";
+import { notifyNewRequest } from "~/lib/notify.server";
 import { AuthCard } from "~/components/Form";
 
 export function meta() {
@@ -18,7 +19,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     const db = getDb();
     await db.update(users).set({ emailVerified: true }).where(eq(users.id, userId));
     // Doğrulama bekleyen talepleri firmalara aç.
-    await db.update(requests).set({ status: "open" }).where(and(eq(requests.userId, userId), eq(requests.status, "pending_review")));
+    const opened = await db.update(requests).set({ status: "open" }).where(and(eq(requests.userId, userId), eq(requests.status, "pending_review"))).returning({ id: requests.id });
+    for (const r of opened) await notifyNewRequest(new URL(request.url).origin, r.id);
   }
   return { ok: Boolean(userId) };
 }

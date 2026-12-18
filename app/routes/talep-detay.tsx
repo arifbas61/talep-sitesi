@@ -1,8 +1,10 @@
 import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/talep-detay";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { SITE } from "~/config";
-import { cities, districts, requestFiles, requests, sectors, services } from "~/db/schema";
+import { cities, companies, districts, offers, requestFiles, requests, sectors, services, users } from "~/db/schema";
+import { notify } from "~/lib/notify.server";
+import { tl } from "~/lib/offer-format";
 import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { fileUrl } from "~/lib/files.server";
@@ -39,6 +41,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     .filter((q) => answers[q.id] != null)
     .map((q) => [q.label, Array.isArray(answers[q.id]) ? (answers[q.id] as string[]).join(", ") : `${answers[q.id]}${q.unit ? ` ${q.unit}` : ""}`] as [string, string]);
   const isNew = new URL(request.url).searchParams.get("yeni") === "1";
+  const offerRows = await getDb()
+    .select({ o: offers, c: { title: companies.title, slug: companies.slug, logoKey: companies.logoKey, ratingAvg: companies.ratingAvg, ratingCount: companies.ratingCount, phone: companies.phone, foundedYear: companies.foundedYear } })
+    .from(offers)
+    .innerJoin(companies, eq(companies.id, offers.companyId))
+    .where(and(eq(offers.requestId, row.r.id), ne(offers.status, "withdrawn")))
+    .orderBy(asc(offers.price));
+  const accepted = offerRows.find((x) => x.o.status === "accepted");
   return {
     isNew,
     emailVerified: user.emailVerified,
@@ -60,6 +69,20 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     },
     answerRows,
     photos: files.map((f) => ({ id: f.id, url: fileUrl(f.fileKey), name: f.name })),
+    offers: offerRows.map(({ o, c }) => ({
+      id: o.id,
+      companyId: o.companyId,
+      price: o.price,
+      vatIncluded: o.vatIncluded,
+      deliveryDays: o.deliveryDays,
+      message: o.message,
+      status: o.status,
+      fileUrl: fileUrl(o.fileKey),
+      createdAt: o.createdAt.toISOString(),
+      validUntil: o.validUntil?.toISOString() ?? null,
+      company: { title: c.title, slug: c.slug, logo: fileUrl(c.logoKey), ratingAvg: c.ratingAvg, ratingCount: c.ratingCount, foundedYear: c.foundedYear, phone: o.status === "accepted" ? c.phone : null },
+    })),
+    hasAccepted: Boolean(accepted),
   };
 }
 
@@ -70,11 +93,28 @@ export async function action({ request, params }: Route.ActionArgs) {
     await getDb().update(requests).set({ status: "cancelled" }).where(and(eq(requests.id, row.r.id)));
     return redirect(`/taleplerim/${row.r.id}`);
   }
+  if (form.get("intent") === "kabul" && row.r.status === "open") {
+    const db = getDb();
+    const offerId = String(form.get("offerId") ?? "");
+    const o = await db.select({ o: offers, ownerUserId: companies.ownerUserId, title: companies.title }).from(offers).innerJoin(companies, eq(companies.id, offers.companyId)).where(and(eq(offers.id, offerId), eq(offers.requestId, row.r.id), eq(offers.status, "active"))).get();
+    if (!o) return data({ error: "Teklif bulunamadı ya da geri çekilmiş." }, 400);
+    await db.update(offers).set({ status: "accepted", updatedAt: new Date() }).where(eq(offers.id, o.o.id));
+    const others = await db.update(offers).set({ status: "rejected", updatedAt: new Date() }).where(and(eq(offers.requestId, row.r.id), eq(offers.status, "active"), ne(offers.id, o.o.id))).returning({ companyId: offers.companyId });
+    await db.update(requests).set({ status: "accepted", acceptedOfferId: o.o.id }).where(eq(requests.id, row.r.id));
+    const origin = new URL(request.url).origin;
+    await notify(o.ownerUserId, "offer_accepted", { title: "Teklifin kabul edildi 🎉", text: `"${row.service.name}" talebi için verdiğin ${tl(o.o.price)} teklif kabul edildi. Müşterinin iletişim bilgileri artık sende.`, url: `/firma/talepler/${row.r.id}` }, { email: true, origin, button: "Müşteri bilgilerini gör" });
+    for (const x of others) {
+      const c = await db.select({ ownerUserId: companies.ownerUserId }).from(companies).where(eq(companies.id, x.companyId)).get();
+      if (c) await notify(c.ownerUserId, "offer_rejected", { title: "Müşteri başka bir teklifi seçti", text: `"${row.service.name}" talebi için müşteri başka bir firmayla anlaştı. Yeni taleplerde başarılar!`, url: `/firma/talepler/${row.r.id}` });
+    }
+    return redirect(`/taleplerim/${row.r.id}?kabul=1`);
+  }
+  void sql; void users;
   return data({ error: "Bu işlem yapılamadı." }, 400);
 }
 
 export default function TalepDetay({ loaderData, actionData }: Route.ComponentProps) {
-  const { r, answerRows, photos, isNew, emailVerified, email } = loaderData;
+  const { r, answerRows, photos, isNew, emailVerified, email, offers: offerList, hasAccepted } = loaderData;
   const st = REQUEST_STATUS[r.status];
   const when = /^\d{4}-\d{2}-\d{2}$/.test(r.neededDate ?? "") ? new Date(r.neededDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : r.neededDate;
   const budget = r.budgetMin || r.budgetMax ? `${r.budgetMin ? r.budgetMin.toLocaleString("tr-TR") : "?"} - ${r.budgetMax ? r.budgetMax.toLocaleString("tr-TR") : "?"} TL` : "Belirtilmedi";
@@ -95,6 +135,8 @@ export default function TalepDetay({ loaderData, actionData }: Route.ComponentPr
         </div>
       )}
       {actionData && "error" in actionData && <div className="mt-4"><Alert>{actionData.error}</Alert></div>}
+
+      {offerList.length > 0 && <Offers list={offerList} requestId={r.id} canAccept={r.status === "open" && !hasAccepted} />}
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1fr_300px]">
         <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
@@ -140,5 +182,61 @@ export default function TalepDetay({ loaderData, actionData }: Route.ComponentPr
         </aside>
       </div>
     </div>
+  );
+}
+
+type OfferView = Route.ComponentProps["loaderData"]["offers"][number];
+
+function Offers({ list, requestId, canAccept }: { list: OfferView[]; requestId: string; canAccept: boolean }) {
+  const min = Math.min(...list.map((o) => o.price));
+  return (
+    <section className="mt-6">
+      <div className="flex items-end justify-between">
+        <h2 className="text-xl font-extrabold text-ink">Gelen teklifler ({list.length})</h2>
+        <p className="text-sm text-slate-500">Fiyata göre sıralı</p>
+      </div>
+      <div className="mt-4 grid gap-4">
+        {list.map((o) => (
+          <article key={o.id} className={`rounded-3xl bg-white p-6 ring-1 ${o.status === "accepted" ? "ring-2 ring-emerald-400" : "ring-slate-200/70"}`}>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                {o.company.logo ? <img src={o.company.logo} alt="" className="h-12 w-12 rounded-xl object-cover ring-1 ring-slate-200" /> : <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-100 font-bold text-brand-700">{o.company.title.charAt(0)}</span>}
+                <div>
+                  <Link to={`/firma/${o.company.slug}`} target="_blank" className="font-bold text-ink hover:underline">{o.company.title}</Link>
+                  <p className="text-xs text-slate-500">
+                    <span className="font-semibold text-emerald-700">✓ Belgeli firma</span>
+                    {o.company.ratingCount > 0 && <> · ★ {o.company.ratingAvg.toFixed(1)} ({o.company.ratingCount})</>}
+                    {o.company.foundedYear && <> · {o.company.foundedYear}'den beri</>}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-extrabold text-ink">{tl(o.price)}</p>
+                <p className="text-xs text-slate-500">{o.vatIncluded ? "KDV dahil" : "KDV hariç"}{o.deliveryDays != null && ` · ${o.deliveryDays} günde`}</p>
+                {o.price === min && list.length > 1 && <span className="mt-1 inline-block rounded-full bg-accent-500/25 px-2.5 py-0.5 text-xs font-semibold text-ink">En uygun fiyat</span>}
+              </div>
+            </div>
+            <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{o.message}</p>
+            {o.fileUrl && <a href={o.fileUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-brand-700 underline">📎 Teklif dosyası</a>}
+            {o.status === "accepted" && (
+              <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
+                <b>Bu teklifi kabul ettin.</b> Firmanın telefonu: {o.company.phone ?? "eklenmemiş, mesajla ulaşabilirsin"}. Firma da senin iletişim bilgilerini görebilir.
+              </div>
+            )}
+            {o.status === "rejected" && <p className="mt-3 text-xs text-slate-400">Başka bir teklifi seçtin.</p>}
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link to={`/mesaj/${requestId}/${o.companyId}`} className="rounded-full px-5 py-2.5 text-sm font-semibold text-ink ring-1 ring-slate-200 hover:bg-slate-50">💬 Mesaj yaz</Link>
+              {canAccept && o.status === "active" && (
+                <Form method="post" onSubmit={(e) => { if (!confirm(`${o.company.title} firmasının ${tl(o.price)} teklifini kabul ediyor musun? Telefon numaran bu firmayla paylaşılacak, diğer teklifler kapanacak.`)) e.preventDefault(); }}>
+                  <input type="hidden" name="intent" value="kabul" />
+                  <input type="hidden" name="offerId" value={o.id} />
+                  <button className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Bu teklifi kabul et</button>
+                </Form>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

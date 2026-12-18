@@ -55,3 +55,16 @@ export async function sendResetEmail(request: Request, to: string, name: string,
     `Şifreni yenilemek için: ${url}`,
   );
 }
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** Bildirim e-postası: başlık, birkaç satır metin ve bir düğme. */
+export async function sendNoticeEmail(to: string, subject: string, title: string, lines: string[], button: { label: string; url: string }) {
+  if (import.meta.env.DEV) console.log("[geliştirme] E-posta:", to, "|", subject, "|", button.url);
+  return send(
+    to,
+    `${subject} | ${SITE.name}`,
+    layout(esc(title), lines.map((l) => `<p style="line-height:1.6;margin:0 0 10px">${esc(l)}</p>`).join(""), button),
+    `${title}\n\n${lines.join("\n")}\n\n${button.label}: ${button.url}`,
+  );
+}

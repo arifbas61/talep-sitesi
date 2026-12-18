@@ -19,6 +19,7 @@ import {
 } from "~/lib/auth.server";
 import { sendVerifyEmail } from "~/lib/email.server";
 import { uploadFile } from "~/lib/files.server";
+import { notifyNewRequest } from "~/lib/notify.server";
 import { normalizeTr } from "~/lib/catalog";
 import { descriptionProblem, questionsFor, wizardLabels, WHEN_OPTIONS, type Question } from "~/lib/questions";
 import { Alert } from "~/components/Form";
@@ -203,6 +204,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (up.ok) await db.insert(requestFiles).values({ id: crypto.randomUUID(), requestId: id, fileKey: up.key, name: p.name.slice(0, 120), size: p.size, mime: up.type });
   }
 
+  if (user!.emailVerified) await notifyNewRequest(url.origin, id);
   return redirect(`/taleplerim/${id}?yeni=1`, cookie ? { headers: { "Set-Cookie": cookie } } : undefined);
 }
 
