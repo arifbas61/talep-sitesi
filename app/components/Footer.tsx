@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="mt-24 bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm md:grid-cols-4">
         <div>
-          <p className="text-lg font-extrabold lowercase">{SITE.name}<span className="text-brand-500">.</span></p>
+          <p className="text-lg font-extrabold"><span className="text-accent-500">bir</span>talep</p>
           <p className="mt-2 text-white/60">{SITE.slogan}</p>
         </div>
         <div>

@@ -1,4 +1,4 @@
-# Talep ve teklif sitesi
+# birtalep.com: talep ve teklif sitesi
 
 Kullanıcıların sektör ve hizmet alanı seçerek talep oluşturduğu, firmaların bu taleplere teklif verdiği platform.
 Cloudflare Workers üzerinde çalışır: React Router (SSR), D1 veritabanı, Drizzle ORM, Tailwind CSS.

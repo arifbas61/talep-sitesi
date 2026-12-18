@@ -12,7 +12,7 @@ export default defineConfig({
     entrypoint: "./workers/app.ts",
     observability: { enabled: true },
     env: {
-      SITE_NAME: bindings.text("TeklifYolu"),
+      SITE_NAME: bindings.text("birtalep"),
       SITE_URL: bindings.text("http://localhost:5173"),
       // Migration dosyaları ./drizzle altında (drizzle-kit generate ile üretilir).
       DB: bindings.d1({ name: "talep-db", id: D1_DATABASE_ID }),

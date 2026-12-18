@@ -2,16 +2,16 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  /* Halledin: sıcak turuncu + koyu mürekkep + krem */
-  --color-brand-50: #fff4ec;
-  --color-brand-100: #ffe3cf;
-  --color-brand-500: #ff7a2e;
-  --color-brand-600: #f2611d;
-  --color-brand-700: #cc4a0f;
-  --color-brand-900: #2b1a10;
-  --color-cream: #fffaf5;
-  --color-ink: #1f1b16;
-  --color-accent-500: #2bb673;
+  /* birtalep: derin indigo + enerjik sarı + beyaz */
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #dde1ff;
+  --color-brand-500: #5b5bf0;
+  --color-brand-600: #4338ca;
+  --color-brand-700: #3730a3;
+  --color-brand-900: #1e1b4b;
+  --color-cream: #f8f8fc;
+  --color-ink: #14132b;
+  --color-accent-500: #ffc21a;
 }
 
 html,

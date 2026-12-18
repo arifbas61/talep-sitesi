@@ -23,7 +23,7 @@ export async function loader() {
 const customerSteps = [
   { n: "1", t: "İşini yaz", d: "Hizmeti seç, birkaç kısa soruyu cevapla. İki dakika sürmez." },
   { n: "2", t: "Teklifler gelsin", d: "Bölgendeki belgeli firmalar fiyatını, süresini ve notunu yazıp gönderir." },
-  { n: "3", t: "Gönlüne göreni seç", d: "Fiyata, yorumlara bak, sorularını mesajla sor. Beğendiğini seç, gerisini biz hallederiz." },
+  { n: "3", t: "Gönlüne göreni seç", d: "Fiyata, yorumlara bak, sorularını mesajla sor. Beğendiğini seç, işin başlasın." },
 ];
 
 const promises = [
@@ -57,7 +57,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <span className="h-2 w-2 rounded-full bg-accent-500" /> Ücretsiz, zorunluluk yok
             </p>
             <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight text-ink md:text-7xl">
-              Sen yaz,<br /><span className="text-brand-600">biz hallederiz.</span>
+              Bir talep yaz,<br /><span className="text-brand-600">teklifler yağsın.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink/70">{SITE.description}</p>
             <div className="mt-8"><ServiceSearch /></div>
@@ -80,7 +80,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   </div>
                 ))}
               </div>
-              <p className="mt-4 rounded-full bg-accent-500 py-2 text-center text-sm font-bold text-white">Seçtin, hallettik ✓</p>
+              <p className="mt-4 rounded-full bg-accent-500 py-2 text-center text-sm font-bold text-ink">3 teklif, 12 dakikada ✓</p>
             </div>
             <p className="mt-3 text-center text-xs text-ink/40">Örnek görünüm</p>
           </div>
@@ -89,7 +89,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Ne lazımsa</h2>
-        <p className="mt-2 text-ink/60">En çok halledilen işler. Birini seç, teklifler gelsin.</p>
+        <p className="mt-2 text-ink/60">En çok talep açılan işler. Birini seç, teklifler gelsin.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {popularServices.map((s) => <ServiceCard key={s.slug} name={s.name} slug={s.slug} icon={s.icon} sectorName={s.sectorName} />)}
         </div>
@@ -124,7 +124,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <section id="nasil-calisir" className="mt-20 scroll-mt-20 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-center text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Nasıl hallediyoruz?</h2>
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Nasıl çalışır?</h2>
           <p className="mt-2 text-center text-ink/60">Üç adım. Gerisi bizde.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {customerSteps.map((s) => (
@@ -152,7 +152,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <section id="firmalar-icin" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-16">
         <div className="grid items-center gap-10 rounded-[2rem] bg-ink p-8 text-white md:grid-cols-2 md:p-12">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wider text-brand-500">Ustalar ve firmalar için</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-accent-500">Ustalar ve firmalar için</p>
             <h2 className="mt-3 text-3xl font-extrabold">İşini iyi yapıyorsan, müşteri bizden</h2>
             <p className="mt-4 text-white/70">Firmanı ücretsiz kaydet, hizmet verdiğin alanları ve illeri seç. Uygun iş gelince teklif başına ücret ödemeden fiyat ver.</p>
             <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Hizmet ver, iş al</Link>

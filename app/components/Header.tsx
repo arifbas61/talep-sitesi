@@ -5,10 +5,8 @@ import { SITE } from "~/config";
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 font-extrabold tracking-tight text-slate-900">
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-white" aria-hidden>
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
-      </span>
-      <span className="text-xl lowercase">{SITE.name}<span className="text-brand-600">.</span></span>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-lg font-extrabold text-accent-500" aria-hidden>1</span>
+      <span className="text-xl"><span className="text-brand-600">bir</span>talep</span>
     </Link>
   );
 }

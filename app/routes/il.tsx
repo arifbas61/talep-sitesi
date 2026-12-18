@@ -23,7 +23,7 @@ export default function Il({ loaderData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Breadcrumbs items={[{ label: "İller", to: "/iller" }, { label: city.name }]} />
-      <h1 className="mt-4 text-3xl font-bold text-slate-900">{locative(city.name)} ne halledelim?</h1>
+      <h1 className="mt-4 text-3xl font-bold text-slate-900">{locative(city.name)} ne yaptırmak istiyorsun?</h1>
       <p className="mt-2 text-slate-600">Hizmeti seç, {city.name} ilinde çalışan firmalardan teklif al.</p>
       <div className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {sectors.map((s) => (

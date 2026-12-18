@@ -37,7 +37,7 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
           </p>
 
           <section className="prose mt-10 max-w-none text-slate-700">
-            <h2 className="text-xl font-semibold text-slate-900">{locative(city.name)} {lower} hizmeti nasıl halledilir?</h2>
+            <h2 className="text-xl font-semibold text-slate-900">{locative(city.name)} {lower} hizmeti nasıl alınır?</h2>
             <p className="mt-3">
               {service.name} için birkaç soruyu cevapla, işini anlat. Talebin {locative(city.name)} bu alanda çalışan onaylı firmalara iletilir.
               Firmalar işine özel fiyat, süre ve notla teklif gönderir.
