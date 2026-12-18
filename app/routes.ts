@@ -13,6 +13,8 @@ export default [
     route("nasil-calisir", "routes/nasil-calisir.tsx"),
     route("kayit", "routes/kayit.tsx"),
     route("giris", "routes/giris.tsx"),
+    route("giris/:saglayici", "routes/giris-dis.tsx"),
+    route("giris/:saglayici/donus", "routes/giris-donus.tsx"),
     route("cikis", "routes/cikis.tsx"),
     route("dogrula", "routes/dogrula.tsx"),
     route("sifremi-unuttum", "routes/sifremi-unuttum.tsx"),

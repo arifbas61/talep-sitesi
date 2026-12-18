@@ -19,6 +19,8 @@ import {
 } from "~/lib/auth.server";
 import { sendVerifyEmail } from "~/lib/email.server";
 import { Alert, AuthCard, Field, SubmitButton } from "~/components/Form";
+import { SocialLogin } from "~/components/SocialLogin";
+import { enabledProviders } from "~/lib/oauth.server";
 
 export function meta() {
   return [{ title: `Ücretsiz üye ol | ${SITE.name}` }, { name: "robots", content: "noindex" }];
@@ -27,7 +29,7 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   if (await getUser(request)) throw redirect("/hesabim");
   const url = new URL(request.url);
-  return { tur: url.searchParams.get("tur") === "firma" ? "company" : "customer", sonra: url.searchParams.get("sonra") };
+  return { tur: url.searchParams.get("tur") === "firma" ? "company" : "customer", sonra: url.searchParams.get("sonra"), providers: enabledProviders() };
 }
 
 type Errors = Partial<Record<"name" | "email" | "password" | "kvkk" | "form", string>>;
@@ -119,6 +121,7 @@ export default function Kayit({ loaderData, actionData }: Route.ComponentProps) 
           </div>
         </fieldset>
 
+        <SocialLogin providers={loaderData.providers} sonra={loaderData.sonra} tur={type} />
         <Field label={type === "company" ? "Yetkili adı soyadı" : "Adın soyadın"} name="name" autoComplete="name" defaultValue={v?.name} error={e.name} required />
         <Field label="E-posta" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={v?.email} error={e.email} required />
         <Field label="Şifre" name="password" type="password" autoComplete="new-password" error={e.password} hint="En az 8 karakter, bir harf ve bir rakam." required />

@@ -34,6 +34,18 @@ export const users = sqliteTable("users", {
   createdAt: createdAt(),
 });
 
+/** Google gibi dış hesaplarla giriş: bir kullanıcıya bağlı sağlayıcı hesapları. */
+export const oauthAccounts = sqliteTable(
+  "oauth_accounts",
+  {
+    provider: text("provider").notNull(),
+    providerUserId: text("provider_user_id").notNull(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.providerUserId] }), index("oauth_user_idx").on(t.userId)],
+);
+
 export const sessions = sqliteTable(
   "sessions",
   {

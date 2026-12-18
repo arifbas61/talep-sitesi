@@ -6,6 +6,8 @@ import { users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { createSession, getUser, normalizeEmail, recordAttempt, safeRedirect, tooManyAttempts, verifyPassword } from "~/lib/auth.server";
 import { Alert, AuthCard, Field, SubmitButton } from "~/components/Form";
+import { SocialLogin } from "~/components/SocialLogin";
+import { enabledProviders } from "~/lib/oauth.server";
 
 export function meta() {
   return [{ title: `Giriş yap | ${SITE.name}` }, { name: "robots", content: "noindex" }];
@@ -14,7 +16,7 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   if (await getUser(request)) throw redirect("/hesabim");
   const url = new URL(request.url);
-  return { sonra: url.searchParams.get("sonra"), yenilendi: url.searchParams.has("yenilendi") };
+  return { sonra: url.searchParams.get("sonra"), yenilendi: url.searchParams.has("yenilendi"), hata: url.searchParams.get("hata")?.slice(0, 200) ?? null, providers: enabledProviders() };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -50,6 +52,8 @@ export default function Giris({ loaderData, actionData }: Route.ComponentProps) 
       subtitle="Hesabına giriş yap."
       footer={<>Hesabın yok mu? <Link to="/kayit" className="font-semibold text-brand-700 hover:underline">Ücretsiz üye ol</Link></>}
     >
+      {loaderData.hata && <div className="mb-5"><Alert>{loaderData.hata}</Alert></div>}
+      <SocialLogin providers={loaderData.providers} sonra={loaderData.sonra} />
       <Form method="post" className="space-y-5">
         {loaderData.yenilendi && <Alert kind="success">Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.</Alert>}
         {actionData?.error && <Alert>{actionData.error}</Alert>}

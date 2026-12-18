@@ -54,7 +54,7 @@ export async function sha256(value: string) {
 const COOKIE = "bt_oturum";
 const SESSION_DAYS = 30;
 
-function readCookie(request: Request, name: string) {
+export function readCookie(request: Request, name: string) {
   const header = request.headers.get("Cookie") ?? "";
   for (const part of header.split(";")) {
     const [k, ...v] = part.trim().split("=");
@@ -63,7 +63,7 @@ function readCookie(request: Request, name: string) {
   return null;
 }
 
-function cookieAttrs(request: Request, maxAge: number) {
+export function cookieAttrs(request: Request, maxAge: number) {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
   return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
