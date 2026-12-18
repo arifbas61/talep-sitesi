@@ -1,16 +1,18 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmetler";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
 import { normalizeTr } from "~/lib/catalog";
 import { ServiceSearch } from "~/components/ServiceSearch";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: `Tüm hizmetler | ${SITE.name}` },
-    { name: "description", content: "Tüm sektörler ve hizmet alanları. İhtiyacınız olan hizmeti seçin, ücretsiz talep oluşturun." },
-  ];
+  return seo({
+    title: `Tüm hizmetler ve sektörler | ${SITE.name}`,
+    description: "Tüm sektörler ve hizmet alanları. İhtiyacın olan hizmeti seç, ücretsiz talep oluştur, firmalardan teklif al.",
+    path: "/hizmetler",
+  });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

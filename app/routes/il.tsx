@@ -1,16 +1,18 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/il";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 import { getCityBySlug, listSectorsWithServices } from "~/lib/catalog.server";
 import { locative } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-  if (!d) return [{ title: `İl bulunamadı | ${SITE.name}` }];
-  return [
-    { title: `${d.city.name} hizmetleri, ustalar ve firmalar | ${SITE.name}` },
-    { name: "description", content: `${locative(d.city.name)} ihtiyacınız olan hizmeti seçin, bölgedeki onaylı firmalardan ücretsiz teklif alın.` },
-  ];
+  if (!d) return seo({ title: `İl bulunamadı | ${SITE.name}`, noindex: true });
+  return seo({
+    title: `${d.city.name} hizmetleri, ustalar ve firmalar | ${SITE.name}`,
+    description: `${locative(d.city.name)} ihtiyacın olan hizmeti seç, bölgedeki belgeli firmalardan ücretsiz teklif al.`,
+    path: `/il/${d.city.slug}`,
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

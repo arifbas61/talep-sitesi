@@ -1,17 +1,22 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/il-hizmet";
 import { SITE } from "~/config";
+import { seo, serviceLd } from "~/lib/seo";
 import { countCompanies, getCityBySlug, getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { locative, POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-  if (!d) return [{ title: `Sayfa bulunamadı | ${SITE.name}` }];
+  if (!d) return seo({ title: `Sayfa bulunamadı | ${SITE.name}`, noindex: true });
   const t = `${d.city.name} ${d.service.name}`;
-  return [
-    { title: `${t} fiyat teklifi al, karşılaştır | ${SITE.name}` },
-    { name: "description", content: `${locative(d.city.name)} ${d.service.name.toLocaleLowerCase("tr-TR")} için ücretsiz talep oluşturun, firmalardan teklif alıp karşılaştırın.` },
-  ];
+  const path = `/il/${d.city.slug}/${d.service.slug}`;
+  const description = `${locative(d.city.name)} ${d.service.name.toLocaleLowerCase("tr-TR")} için ücretsiz talep oluştur, firmalardan fiyat teklifi al ve karşılaştır.`;
+  return seo({
+    title: `${t} fiyatları, teklif al | ${SITE.name}`,
+    description,
+    path,
+    jsonLd: serviceLd({ name: d.service.name, description, path, sector: d.sector.name, area: d.city.name }),
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

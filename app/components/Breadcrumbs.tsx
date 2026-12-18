@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { breadcrumbLd } from "~/lib/seo";
 
 export function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {
   return (
@@ -12,6 +13,8 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
           </li>
         ))}
       </ol>
+      {/* Google'ın arama sonuçlarında gösterdiği "konum" yolu */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(items)).replace(/</g, "\\u003c") }} />
     </nav>
   );
 }

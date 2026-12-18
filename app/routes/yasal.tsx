@@ -1,6 +1,7 @@
 import { data } from "react-router";
 import type { Route } from "./+types/yasal";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 
 type Doc = { title: string; updated: string; sections: { h: string; p: string[] }[] };
 
@@ -104,8 +105,8 @@ export function loader({ request }: Route.LoaderArgs) {
   return { doc };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: `${loaderData?.doc.title ?? "Yasal"} | ${SITE.name}` }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  return seo({ title: `${loaderData?.doc.title ?? "Yasal"} | ${SITE.name}`, path: location.pathname });
 }
 
 export default function Yasal({ loaderData }: Route.ComponentProps) {

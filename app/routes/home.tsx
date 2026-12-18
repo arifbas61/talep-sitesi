@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { SITE } from "~/config";
+import { organizationLd, seo, websiteLd } from "~/lib/seo";
 import { listCities, listSectorsWithServices } from "~/lib/catalog.server";
 import { POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "~/lib/catalog";
 import { ServiceCard } from "~/components/ServiceCard";
@@ -8,10 +9,12 @@ import { ServiceSearch } from "~/components/ServiceSearch";
 import { SectorCard } from "~/components/SectorCard";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: `${SITE.name} | ${SITE.tagline}` },
-    { name: "description", content: SITE.description },
-  ];
+  return seo({
+    title: `${SITE.name} | ${SITE.tagline}: ücretsiz teklif al, karşılaştır`,
+    description: SITE.description,
+    path: "/",
+    jsonLd: [organizationLd, websiteLd],
+  });
 }
 
 export async function loader() {

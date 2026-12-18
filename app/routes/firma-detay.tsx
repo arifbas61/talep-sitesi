@@ -1,6 +1,7 @@
 import { data, Link } from "react-router";
 import type { Route } from "./+types/firma-detay";
 import { SITE } from "~/config";
+import { abs, seo } from "~/lib/seo";
 import { getPublicCompany } from "~/lib/company.server";
 import { fileUrl } from "~/lib/files.server";
 
@@ -25,13 +26,26 @@ export async function loader({ params }: Route.LoaderArgs) {
   };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: `Firma bulunamadı | ${SITE.name}` }];
-  const { c, city } = loaderData;
-  return [
-    { title: `${c.title}${city ? ` - ${city}` : ""} | ${SITE.name}` },
-    { name: "description", content: (c.about ?? `${c.title}, ${SITE.name} üzerinde belgeli hizmet veren firma.`).slice(0, 155) },
-  ];
+export function meta({ loaderData, params }: Route.MetaArgs) {
+  if (!loaderData) return seo({ title: `Firma bulunamadı | ${SITE.name}`, noindex: true });
+  const { c, city, services } = loaderData;
+  const path = `/firma/${params.slug}`;
+  const description = c.about ?? `${c.title}, ${SITE.name} üzerinde belgeli hizmet veren firma.`;
+  const ld: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: c.title,
+    url: abs(path),
+    description,
+    ...(c.logoUrl ? { image: abs(c.logoUrl) } : {}),
+    ...(city ? { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "TR" } } : {}),
+    ...(c.foundedYear ? { foundingDate: String(c.foundedYear) } : {}),
+    ...(c.website ? { sameAs: [c.website] } : {}),
+    knowsAbout: services.map((s: { name: string }) => s.name),
+    // Puan yalnızca gerçek değerlendirme varsa eklenir.
+    ...(c.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: c.ratingAvg.toFixed(1), reviewCount: c.ratingCount, bestRating: "5", worstRating: "1" } } : {}),
+  };
+  return seo({ title: `${c.title}${city ? ` - ${city}` : ""} | ${SITE.name}`, description, path, type: "profile", jsonLd: ld });
 }
 
 export default function FirmaDetay({ loaderData }: Route.ComponentProps) {

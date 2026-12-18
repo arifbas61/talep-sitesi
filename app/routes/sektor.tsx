@@ -1,15 +1,17 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/sektor";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 import { getSectorBySlug } from "~/lib/catalog.server";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
-  if (!data) return [{ title: `Sektör bulunamadı | ${SITE.name}` }];
-  return [
-    { title: `${data.sector.name} hizmetleri ve teklifleri | ${SITE.name}` },
-    { name: "description", content: `${data.sector.name} alanında ${data.sector.services.length} hizmet için ücretsiz talep oluşturun, firmalardan teklif alın.` },
-  ];
+  if (!data) return seo({ title: `Sektör bulunamadı | ${SITE.name}`, noindex: true });
+  return seo({
+    title: `${data.sector.name} hizmetleri ve teklifleri | ${SITE.name}`,
+    description: `${data.sector.name} alanında ${data.sector.services.length} hizmet için ücretsiz talep oluştur, firmalardan teklif al.`,
+    path: `/sektor/${data.sector.slug}`,
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

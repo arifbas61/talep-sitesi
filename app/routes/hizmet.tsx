@@ -1,17 +1,22 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmet";
 import { SITE } from "~/config";
+import { faqLd, seo, serviceLd } from "~/lib/seo";
 import { getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
-  if (!data) return [{ title: `Hizmet bulunamadı | ${SITE.name}` }];
+  if (!data) return seo({ title: `Hizmet bulunamadı | ${SITE.name}`, noindex: true });
   const n = data.service.name;
-  return [
-    { title: `${n} fiyat teklifi al | ${SITE.name}` },
-    { name: "description", content: `${n} için ücretsiz talep oluşturun, bölgenizdeki onaylı firmalardan teklif alıp karşılaştırın.` },
-  ];
+  const path = `/hizmet/${data.service.slug}`;
+  const description = `${n} için ücretsiz talep oluştur, bölgendeki belgeli firmalardan fiyat teklifi al ve karşılaştır. Teklif almak ücretsiz.`;
+  return seo({
+    title: `${n} fiyatları ve teklifleri | ${SITE.name}`,
+    description,
+    path,
+    jsonLd: [serviceLd({ name: n, description, path, sector: data.sector.name }), faqLd(faq(n))],
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

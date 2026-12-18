@@ -1,6 +1,9 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 export default [
+  route("robots.txt", "routes/robots.ts"),
+  route("sitemap.xml", "routes/sitemap-index.ts"),
+  route("sitemaps/:parca", "routes/sitemap-part.ts"),
   layout("routes/_site.tsx", [
     index("routes/home.tsx"),
     route("hizmetler", "routes/hizmetler.tsx"),

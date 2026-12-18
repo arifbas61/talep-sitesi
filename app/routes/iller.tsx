@@ -1,11 +1,12 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/iller";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 import { listCities } from "~/lib/catalog.server";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta() {
-  return [{ title: `İllere göre hizmetler | ${SITE.name}` }, { name: "description", content: "Türkiye'nin 81 ilinde hizmet veren firmalardan ücretsiz teklif alın." }];
+  return seo({ title: `İllere göre hizmetler | ${SITE.name}`, description: "Türkiye'nin 81 ilinde hizmet veren belgeli firmalardan ücretsiz teklif al.", path: "/iller" });
 }
 
 export async function loader() {

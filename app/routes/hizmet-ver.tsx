@@ -1,13 +1,11 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmet-ver";
 import { SITE } from "~/config";
+import { seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
 
 export function meta() {
-  return [
-    { title: `Hizmet veren olarak katılın, yeni müşteriler bulun | ${SITE.name}` },
-    { name: "description", content: "Firmanızı ücretsiz kaydedin, hizmet verdiğiniz alan ve illerdeki taleplere teklif verin." },
-  ];
+  return seo({ title: `Firmanı ekle, ücretsiz teklif ver | ${SITE.name}`, description: "Firmanı birtalep'e ekle, bölgendeki müşteri taleplerini gör ve ücretsiz teklif ver. Belgeli firma rozetiyle güven kazan.", path: "/hizmet-ver" });
 }
 
 export async function loader() {
