@@ -1,21 +1,20 @@
-# birtalep.com: talep ve teklif sitesi
+# birtalep.com
 
-Kullanıcıların sektör ve hizmet alanı seçerek talep oluşturduğu, firmaların bu taleplere teklif verdiği platform.
-Cloudflare Workers üzerinde çalışır: React Router (SSR), D1 veritabanı, Drizzle ORM, Tailwind CSS.
+Talep ve teklif platformu. Kullanıcı sektör ve hizmet seçip talep açar, firmalar teklif verir.
+
+## Yayın
+
+- `main` dalına yapılan her kayıt Cloudflare Workers Builds ile otomatik yayına alınır.
+- Derleme: `npx cf build`
+- Yayın: `npm run db:migrate:remote && npx cf deploy --prebuilt` (önce veritabanı değişiklikleri uygulanır)
+- Alan adları: birtalep.com, www.birtalep.com (`cloudflare.config.ts` içindeki `domains`)
 
 ## Geliştirme
 
-```bash
+```sh
 npm install
-npm run db:migrate:local   # şema + sektör/hizmet/il verisi (yerel D1)
-npm run dev                # http://localhost:5173
+npm run db:migrate:local
+npm run dev
 ```
 
-## Klasörler
-
-- `app/routes` sayfalar, `app/components` ortak bileşenler
-- `app/db/schema.ts` veritabanı şeması
-- `drizzle/` migration dosyaları (`npm run db:generate` ile üretilir)
-- `scripts/seed-data.mjs` sektör, hizmet ve il listesi
-- `cloudflare.config.ts` Worker ve bağlantı ayarları
-- `app/config.ts` site adı ve marka metinleri
+Veritabanı şeması `app/db/schema.ts`; değişiklikten sonra `npm run db:generate`.
