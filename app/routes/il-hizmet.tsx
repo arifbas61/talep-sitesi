@@ -33,25 +33,25 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
           <p className="mt-4 text-lg text-slate-600">
             {companyCount > 0
               ? `${locative(city.name)} ${companyCount} onaylı firma ${lower} hizmeti veriyor.`
-              : `${locative(city.name)} ${lower} hizmeti veren firmaların kayıtları başlıyor. Talebinizi şimdi oluşturun, bölgenize firma katıldıkça teklifler size gelsin.`}
+              : `${locative(city.name)} ${lower} hizmeti veren firmalar yeni yeni katılıyor. İşini şimdi yaz, bölgene firma katıldıkça teklifler sana gelsin.`}
           </p>
 
           <section className="prose mt-10 max-w-none text-slate-700">
-            <h2 className="text-xl font-semibold text-slate-900">{locative(city.name)} {lower} hizmeti nasıl alınır?</h2>
+            <h2 className="text-xl font-semibold text-slate-900">{locative(city.name)} {lower} hizmeti nasıl halledilir?</h2>
             <p className="mt-3">
-              {service.name} için birkaç soruyu yanıtlayıp ihtiyacınızı anlatın. Talebiniz {locative(city.name)} bu alanda çalışan onaylı firmalara iletilir.
-              Firmalar işinize özel fiyat, süre ve açıklamayla teklif gönderir.
+              {service.name} için birkaç soruyu cevapla, işini anlat. Talebin {locative(city.name)} bu alanda çalışan onaylı firmalara iletilir.
+              Firmalar işine özel fiyat, süre ve notla teklif gönderir.
             </p>
             <p className="mt-3">
-              Teklifleri fiyat, süre ve önceki müşterilerin yorumlarına göre karşılaştırın; sorularınızı site içinden mesajla sorun.
-              Telefon ve e-postanız yalnızca teklifini kabul ettiğiniz firmaya açılır.
+              Teklifleri fiyata, süreye ve önceki müşterilerin yorumlarına göre karşılaştır; sorularını site içinden sor.
+              Telefonun yalnızca seçtiğin firmaya açılır.
             </p>
             <h2 className="mt-8 text-xl font-semibold text-slate-900">Teklif alırken nelere dikkat etmeli?</h2>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              <li>İşin kapsamını (ölçü, adet, malzeme dahil mi) açık yazın; teklifler daha doğru gelir.</li>
-              <li>Fiyatın KDV dahil olup olmadığını ve teslim süresini karşılaştırın.</li>
-              <li>Firmanın onaylı rozetine ve tamamlanmış işlerdeki puanlarına bakın.</li>
-              <li>Anlaştığınız teklifi site üzerinden kabul edin; kayıt altında kalsın.</li>
+              <li>İşin kapsamını (ölçü, adet, malzeme dahil mi) açık yaz; teklifler daha doğru gelir.</li>
+              <li>Fiyatın KDV dahil olup olmadığını ve teslim süresini karşılaştır.</li>
+              <li>Firmanın belgeli rozetine ve biten işlerdeki puanlarına bak.</li>
+              <li>Anlaştığın teklifi site üzerinden kabul et; kayıt altında kalsın.</li>
             </ul>
           </section>
 
@@ -76,11 +76,11 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
 
         <aside className="lg:sticky lg:top-32 lg:self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-lg font-semibold text-slate-900">{city.name} için ücretsiz teklif alın</p>
+            <p className="text-lg font-semibold text-slate-900">{city.name} için ücretsiz teklif al</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
-              <li>✓ Birkaç soruda talep formu</li>
-              <li>✓ Onaylı firmalardan teklif</li>
-              <li>✓ Zorunluluk yok, karşılaştırıp seçin</li>
+              <li>✓ 2 dakikada biter</li>
+              <li>✓ Sadece belgeli firmalar</li>
+              <li>✓ Zorunluluk yok, sen seç</li>
             </ul>
             <Link to={`/talep-olustur?hizmet=${service.slug}&il=${city.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">Başla</Link>
           </div>

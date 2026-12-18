@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { SITE } from "~/config";
-import { listCities, listSectorsWithServices, POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "~/lib/catalog.server";
+import { listCities, listSectorsWithServices } from "~/lib/catalog.server";
+import { POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "~/lib/catalog";
 import { ServiceCard } from "~/components/ServiceCard";
 import { ServiceSearch } from "~/components/ServiceSearch";
 import { SectorCard } from "~/components/SectorCard";
@@ -20,15 +21,24 @@ export async function loader() {
 
 
 const customerSteps = [
-  { n: "1", t: "Hizmeti seçin", d: "Sektörü ve ihtiyacınız olan hizmeti seçin, birkaç soruyu yanıtlayın." },
-  { n: "2", t: "Teklifleri alın", d: "Bölgenizde o alanda çalışan onaylı firmalar size fiyat teklifi gönderir." },
-  { n: "3", t: "Karşılaştırın ve seçin", d: "Fiyat, süre ve yorumlara bakın, firmayla mesajlaşın, en uygununu seçin." },
+  { n: "1", t: "İşini yaz", d: "Hizmeti seç, birkaç kısa soruyu cevapla. İki dakika sürmez." },
+  { n: "2", t: "Teklifler gelsin", d: "Bölgendeki belgeli firmalar fiyatını, süresini ve notunu yazıp gönderir." },
+  { n: "3", t: "Gönlüne göreni seç", d: "Fiyata, yorumlara bak, sorularını mesajla sor. Beğendiğini seç, gerisini biz hallederiz." },
+];
+
+const promises = [
+  { icon: "🪪", t: "Sadece belgeli firmalar", d: "Her firmanın vergi levhasını tek tek kontrol ediyoruz. Belgesi olmayan teklif veremez." },
+  { icon: "🔍", t: "Açık fiyat geçmişi", d: "Bu iş senin ilinde geçen ay kaça yapıldı? Kabul edilmiş gerçek tekliflerden gösteriyoruz." },
+  { icon: "⏱️", t: "Hızlı teklif sözü", d: "Hedefimiz 24 saatte en az 3 teklif. Gelmezse haber veriyor, talebini yakın illere de açıyoruz." },
+  { icon: "🤝", t: "Firmaya teklif vermek ücretsiz", d: "Usta teklif başına para ödemez, fiyatına yansıtmaz. Sen daha uygun teklif alırsın." },
+  { icon: "🏢", t: "Şirketler için de var", d: "Fason üretimden yazılıma, işletmenin ihtiyacını da yaz. Faturalı teklifleri yan yana karşılaştır." },
+  { icon: "🔒", t: "Numaran sende kalır", d: "Telefonun yalnızca seçtiğin firmaya açılır. Diğerleriyle site içinden yazışırsın." },
 ];
 
 const companyPerks = [
-  { t: "Hazır müşteri talepleri", d: "Hizmet verdiğiniz alan ve illerdeki yeni talepler anında size gelir." },
-  { t: "Onaylı firma rozeti", d: "Belgeleriniz kontrol edilir, profilinizde güven veren rozet görünür." },
-  { t: "Yorumlarla büyüyün", d: "Tamamlanan işlerden gelen puanlar sizi aramalarda öne çıkarır." },
+  { t: "Teklif vermek ücretsiz", d: "İşe uygun her talebe, teklif başına ücret ödemeden fiyat ver." },
+  { t: "Belgeli firma rozeti", d: "Belgelerin kontrol edilir, profilinde güven veren rozet görünür." },
+  { t: "Gerçek yorumlarla büyü", d: "Biten işlerden gelen puanlar seni listelerde öne çıkarır." },
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
@@ -39,35 +49,70 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-white">
-        <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 md:pt-24">
-          <p className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">Ücretsiz ve zorunluluk yok</p>
-          <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-6xl">
-            İhtiyacını yaz, <span className="text-brand-600">firmalar sana teklif versin</span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-600">{SITE.description}</p>
-          <div className="mt-8"><ServiceSearch /></div>
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-slate-500">Popüler:</span>
-            {popularServices.slice(0, 6).map((s) => (
-              <Link key={s.slug} to={`/hizmet/${s.slug}`} className="rounded-full bg-white px-3 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:text-brand-700 hover:ring-brand-500">{s.name}</Link>
-            ))}
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-brand-100 blur-3xl" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 md:grid-cols-[1.2fr_1fr] md:pt-20">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-100">
+              <span className="h-2 w-2 rounded-full bg-accent-500" /> Ücretsiz, zorunluluk yok
+            </p>
+            <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight text-ink md:text-7xl">
+              Sen yaz,<br /><span className="text-brand-600">biz hallederiz.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-ink/70">{SITE.description}</p>
+            <div className="mt-8"><ServiceSearch /></div>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-ink/50">Bugün en çok:</span>
+              {popularServices.slice(0, 5).map((s) => (
+                <Link key={s.slug} to={`/hizmet/${s.slug}`} className="rounded-full bg-white px-3 py-1 font-semibold text-ink/80 ring-1 ring-ink/10 hover:text-brand-700 hover:ring-brand-500">{s.name}</Link>
+              ))}
+            </div>
+          </div>
+          <div className="relative hidden md:block" aria-hidden>
+            <div className="rotate-2 rounded-3xl bg-white p-5 shadow-xl ring-1 ring-ink/5">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink/40">Talebin</p>
+              <p className="mt-1 font-bold text-ink">3+1 daire boya badana, Kadıköy</p>
+              <div className="mt-4 space-y-3">
+                {[["Usta firma A", "Belgeli · 2 gün"], ["Usta firma B", "Belgeli · 3 gün"], ["Usta firma C", "Belgeli · 1 gün"]].map(([n, m], i) => (
+                  <div key={n} className={`flex items-center justify-between rounded-2xl px-4 py-3 ${i === 2 ? "bg-brand-50 ring-2 ring-brand-500" : "bg-cream"}`}>
+                    <div><p className="text-sm font-bold text-ink">{n}</p><p className="text-xs text-ink/50">{m}</p></div>
+                    <span className="text-sm font-bold text-brand-700">Teklif geldi</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 rounded-full bg-accent-500 py-2 text-center text-sm font-bold text-white">Seçtin, hallettik ✓</p>
+            </div>
+            <p className="mt-3 text-center text-xs text-ink/40">Örnek görünüm</p>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">Popüler hizmetler</h2>
-        <p className="mt-2 text-slate-600">En çok talep edilen hizmetler için hemen teklif alın.</p>
+        <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Ne lazımsa</h2>
+        <p className="mt-2 text-ink/60">En çok halledilen işler. Birini seç, teklifler gelsin.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {popularServices.map((s) => <ServiceCard key={s.slug} name={s.name} slug={s.slug} icon={s.icon} sectorName={s.sectorName} />)}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-20">
+        <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Neden {SITE.name}?</h2>
+        <p className="mt-2 text-ink/60">Teklif sitesi çok. Biz işini gerçekten çözmek için şunları yapıyoruz:</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {promises.map((p) => (
+            <div key={p.t} className="rounded-3xl bg-white p-6 ring-1 ring-ink/5">
+              <span className="text-3xl">{p.icon}</span>
+              <p className="mt-3 text-lg font-bold text-ink">{p.t}</p>
+              <p className="mt-1 text-ink/60">{p.d}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">Sektörler</h2>
+            <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Tüm sektörler</h2>
             <p className="mt-2 text-slate-600">{sectors.length} sektörde {allServices.length} hizmet alanı</p>
           </div>
           <Link to="/hizmetler" className="hidden text-sm font-semibold text-brand-600 hover:text-brand-700 sm:block">Tüm hizmetler →</Link>
@@ -77,13 +122,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section id="nasil-calisir" className="scroll-mt-20 bg-slate-50">
+      <section id="nasil-calisir" className="mt-20 scroll-mt-20 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-center text-2xl font-bold text-slate-900 md:text-3xl">Nasıl çalışır?</h2>
-          <p className="mt-2 text-center text-slate-600">Üç adımda doğru firmayı bulun.</p>
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Nasıl hallediyoruz?</h2>
+          <p className="mt-2 text-center text-ink/60">Üç adım. Gerisi bizde.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {customerSteps.map((s) => (
-              <div key={s.n} className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+              <div key={s.n} className="rounded-3xl bg-cream p-6">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-600 font-bold text-white">{s.n}</span>
                 <h3 className="mt-4 text-lg font-semibold text-slate-900">{s.t}</h3>
                 <p className="mt-2 text-slate-600">{s.d}</p>
@@ -94,8 +139,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">İllere göre hizmetler</h2>
-        <p className="mt-2 text-slate-600">81 ilde, bölgenizdeki firmalardan teklif alın.</p>
+        <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Neredeysen oradayız</h2>
+        <p className="mt-2 text-ink/60">81 ilde, sana en yakın firmalardan teklif al.</p>
         <div className="mt-6 flex flex-wrap gap-2">
           {popularCities.map((c) => (
             <Link key={c.id} to={`/il/${c.slug}`} className="rounded-full border border-slate-200 px-4 py-2 font-medium text-slate-700 hover:border-brand-500 hover:text-brand-700">{c.name}</Link>
@@ -105,18 +150,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <section id="firmalar-icin" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-16">
-        <div className="grid items-center gap-10 rounded-3xl bg-brand-900 p-8 text-white md:grid-cols-2 md:p-12">
+        <div className="grid items-center gap-10 rounded-[2rem] bg-ink p-8 text-white md:grid-cols-2 md:p-12">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-100">Firmalar için</p>
-            <h2 className="mt-3 text-3xl font-bold">Yeni müşterilere teklif verin, işinizi büyütün</h2>
-            <p className="mt-4 text-brand-100">Firmanızı kaydedin, hizmet verdiğiniz alanları ve illeri seçin. Uygun talepler geldiğinde hemen teklif verin.</p>
-            <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Firma olarak katıl</Link>
+            <p className="text-sm font-bold uppercase tracking-wider text-brand-500">Ustalar ve firmalar için</p>
+            <h2 className="mt-3 text-3xl font-extrabold">İşini iyi yapıyorsan, müşteri bizden</h2>
+            <p className="mt-4 text-white/70">Firmanı ücretsiz kaydet, hizmet verdiğin alanları ve illeri seç. Uygun iş gelince teklif başına ücret ödemeden fiyat ver.</p>
+            <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Hizmet ver, iş al</Link>
           </div>
           <ul className="space-y-4">
             {companyPerks.map((p) => (
               <li key={p.t} className="rounded-2xl bg-white/10 p-5">
                 <p className="font-semibold">{p.t}</p>
-                <p className="mt-1 text-sm text-brand-100">{p.d}</p>
+                <p className="mt-1 text-sm text-white/70">{p.d}</p>
               </li>
             ))}
           </ul>

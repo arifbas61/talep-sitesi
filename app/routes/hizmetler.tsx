@@ -32,13 +32,13 @@ export default function Hizmetler({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Breadcrumbs items={[{ label: "Hizmetler" }]} />
       <h1 className="mt-4 text-3xl font-bold text-slate-900">{q ? `“${q}” için sonuçlar` : "Tüm hizmetler"}</h1>
-      <p className="mt-2 text-slate-600">{total} hizmet alanı. Talep oluşturmak için bir hizmet seçin.</p>
+      <p className="mt-2 text-slate-600">{total} hizmet alanı. Bir hizmet seç, teklifler gelsin.</p>
       <div className="mt-6"><ServiceSearch defaultValue={q} size="md" /></div>
 
       {sectors.length === 0 ? (
         <div className="mt-12 rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-          <p className="font-semibold text-slate-900">Aradığınız hizmeti bulamadık</p>
-          <p className="mt-2 text-slate-600">Farklı bir kelime deneyin veya tüm hizmetlere göz atın.</p>
+          <p className="font-semibold text-slate-900">Bunu bulamadık</p>
+          <p className="mt-2 text-slate-600">Başka bir kelime dene ya da tüm hizmetlere göz at.</p>
           <Link to="/hizmetler" className="mt-4 inline-block font-semibold text-brand-600">Tüm hizmetleri göster</Link>
         </div>
       ) : (

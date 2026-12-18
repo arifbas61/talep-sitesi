@@ -3,15 +3,15 @@ import { SITE } from "~/config";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-slate-200 bg-slate-50">
+    <footer className="mt-24 bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm md:grid-cols-4">
         <div>
-          <p className="text-lg font-extrabold text-slate-900">{SITE.name}</p>
-          <p className="mt-2 text-slate-600">{SITE.tagline}.</p>
+          <p className="text-lg font-extrabold lowercase">{SITE.name}<span className="text-brand-500">.</span></p>
+          <p className="mt-2 text-white/60">{SITE.slogan}</p>
         </div>
         <div>
-          <p className="font-semibold text-slate-900">Hizmet alanları</p>
-          <ul className="mt-3 space-y-2 text-slate-600">
+          <p className="font-semibold text-white">Hizmet alanları</p>
+          <ul className="mt-3 space-y-2 text-white/60">
             <li><Link to="/hizmetler">Tüm hizmetler</Link></li>
             <li><Link to="/nasil-calisir">Nasıl çalışır?</Link></li>
             <li><Link to="/iller">İllere göre hizmetler</Link></li>
@@ -22,22 +22,22 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="font-semibold text-slate-900">Firmalar</p>
-          <ul className="mt-3 space-y-2 text-slate-600">
+          <p className="font-semibold text-white">Firmalar</p>
+          <ul className="mt-3 space-y-2 text-white/60">
             <li><Link to="/hizmet-ver">Hizmet veren olarak katıl</Link></li>
             <li><Link to="/giris">Firma girişi</Link></li>
           </ul>
         </div>
         <div>
-          <p className="font-semibold text-slate-900">Kurumsal</p>
-          <ul className="mt-3 space-y-2 text-slate-600">
+          <p className="font-semibold text-white">Kurumsal</p>
+          <ul className="mt-3 space-y-2 text-white/60">
             <li>KVKK aydınlatma metni</li>
             <li>Kullanım koşulları</li>
             <li>Çerez politikası</li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+      <div className="border-t border-white/10 py-5 text-center text-xs text-white/40">
         © {new Date().getFullYear()} {SITE.name}. Tüm hakları saklıdır.
       </div>
     </footer>

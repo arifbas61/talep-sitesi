@@ -30,7 +30,7 @@ export default function Sektor({ loaderData }: Route.ComponentProps) {
           {sector.description && <p className="mt-1 text-slate-600">{sector.description}</p>}
         </div>
       </div>
-      <h2 className="mt-10 text-lg font-semibold text-slate-900">Hizmet alanı seçin</h2>
+      <h2 className="mt-10 text-lg font-semibold text-slate-900">Hangi iş?</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sector.services.map((s) => (
           <Link key={s.id} to={`/hizmet/${s.slug}`} className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-4 transition hover:border-brand-500 hover:shadow-sm">

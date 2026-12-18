@@ -21,9 +21,9 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 const faq = (n: string) => [
-  { q: `${n} için teklif almak ücretli mi?`, a: "Hayır. Talep oluşturmak ve teklif almak tamamen ücretsizdir, hiçbir teklifi kabul etmek zorunda değilsiniz." },
-  { q: "Kaç teklif alırım?", a: "Bölgenizde bu alanda çalışan onaylı firmaların ilgisine göre değişir. Genellikle ilk teklifler kısa sürede gelir." },
-  { q: "İletişim bilgilerim kimlerle paylaşılır?", a: "Telefon ve e-postanız yalnızca teklifini kabul ettiğiniz firmaya açılır. Diğer firmalarla site içinden mesajlaşırsınız." },
+  { q: `${n} için teklif almak ücretli mi?`, a: "Hayır. İşini yazmak ve teklif almak tamamen ücretsiz, hiçbir teklifi kabul etmek zorunda değilsin." },
+  { q: "Kaç teklif gelir?", a: "Bölgende bu işi yapan belgeli firma sayısına göre değişir. Hedefimiz 24 saatte en az 3 teklif." },
+  { q: "Numaram kimlerle paylaşılır?", a: "Telefonun ve e-postan yalnızca seçtiğin firmaya açılır. Diğerleriyle site içinden yazışırsın." },
 ];
 
 export default function Hizmet({ loaderData }: Route.ComponentProps) {
@@ -34,9 +34,9 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
       <div className="mt-6 grid gap-10 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <p className="text-sm font-semibold text-brand-600">{sector.icon} {sector.name}</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">{service.name} teklifi alın</h1>
+          <h1 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">{service.name} teklifi al</h1>
           <p className="mt-4 text-lg text-slate-600">
-            {service.description ?? `İhtiyacınızı birkaç adımda anlatın; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren onaylı firmalar size teklif göndersin.`}
+            {service.description ?? `İşini birkaç soruda anlat; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren belgeli firmalar sana teklif göndersin.`}
           </p>
 
           <h2 className="mt-12 text-xl font-semibold text-slate-900">Sık sorulan sorular</h2>
@@ -71,13 +71,13 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-lg font-semibold text-slate-900">Ücretsiz talep oluşturun</p>
+            <p className="text-lg font-semibold text-slate-900">İşini yaz, teklifler gelsin</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
-              <li>✓ 2 dakikada talep formu</li>
-              <li>✓ Onaylı firmalardan teklif</li>
-              <li>✓ Zorunluluk yok, karşılaştırıp seçin</li>
+              <li>✓ 2 dakikada biter</li>
+              <li>✓ Sadece belgeli firmalar</li>
+              <li>✓ Zorunluluk yok, sen seç</li>
             </ul>
-            <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">Talep oluştur</Link>
+            <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">İşini yaz</Link>
                       </div>
         </aside>
       </div>

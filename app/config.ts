@@ -1,8 +1,10 @@
-// Marka bilgileri tek yerde: domain seçilince yalnızca burası ve wrangler.jsonc değişir.
+// Marka bilgileri tek yerde: domain seçilince yalnızca burası ve cloudflare.config.ts değişir.
+// Çalışma adı "Halledin" (halledin.com önerisi); domain kesinleşince güncellenir.
 export const SITE = {
-  name: "TeklifYolu",
-  tagline: "İhtiyacını yaz, firmalar sana teklif versin",
+  name: "Halledin",
+  slogan: "Sen yaz, biz hallederiz.",
+  tagline: "İşini yaz, belgeli firmalar teklif versin, sen seç",
   description:
-    "Sektör ve hizmet seçerek ücretsiz talep oluşturun, onaylı firmalardan teklif alın, karşılaştırın ve en uygununu seçin.",
+    "Ne iş olursa olsun birkaç soruda anlat, bölgendeki belgeli firmalardan teklif al, fiyatları ve yorumları karşılaştır, gönlüne göreni seç.",
   supportEmail: "destek@example.com",
 };
