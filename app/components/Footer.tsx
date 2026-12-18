@@ -32,8 +32,8 @@ export function Footer() {
         <div>
           <p className="font-semibold text-white">Kurumsal</p>
           <ul className="mt-3 space-y-2 text-white/60">
-            <li>KVKK aydınlatma metni</li>
-            <li>Kullanım koşulları</li>
+            <li><Link to="/kvkk" className="hover:text-white">KVKK aydınlatma metni</Link></li>
+            <li><Link to="/kullanim-kosullari" className="hover:text-white">Kullanım koşulları</Link></li>
             <li>Çerez politikası</li>
           </ul>
         </div>

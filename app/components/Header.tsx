@@ -32,7 +32,18 @@ const nav = [
 
 type NavSector = { name: string; slug: string; icon: string };
 
-export function Header({ sectors = [] }: { sectors?: NavSector[] }) {
+type HeaderUser = { name: string; accountType: "customer" | "company" } | null;
+
+function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
+  return (
+    <Link to="/hesabim" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-white">
+      <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{user.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
+      Hesabım
+    </Link>
+  );
+}
+
+export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; user?: HeaderUser }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-cream/90 backdrop-blur">
@@ -46,7 +57,7 @@ export function Header({ sectors = [] }: { sectors?: NavSector[] }) {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Link to="/giris" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Giriş yap</Link>
+          {user ? <UserChip user={user} /> : <Link to="/giris" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Giriş yap</Link>}
           <Link to="/hizmetler" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">İşini yaz</Link>
         </div>
         <button onClick={() => setOpen(!open)} className="rounded-lg p-2 text-slate-700 md:hidden" aria-label="Menüyü aç">
@@ -55,7 +66,7 @@ export function Header({ sectors = [] }: { sectors?: NavSector[] }) {
       </div>
       {sectors.length > 0 && (
         <nav aria-label="Sektörler" className="hidden border-t border-slate-100 md:block">
-          <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 text-sm">
+          <ul className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 text-sm">
             {sectors.map((s) => (
               <li key={s.slug} className="shrink-0">
                 <NavLink
@@ -81,7 +92,7 @@ export function Header({ sectors = [] }: { sectors?: NavSector[] }) {
             <Link key={s.slug} to={`/sektor/${s.slug}`} onClick={() => setOpen(false)} className="block py-1.5 text-slate-700">{s.icon} {s.name}</Link>
           ))}
           <div className="mt-3 flex gap-3">
-            <Link to="/giris" className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">Giriş yap</Link>
+            <Link to={user ? "/hesabim" : "/giris"} onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
             <Link to="/hizmetler" className="flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
           </div>
         </div>

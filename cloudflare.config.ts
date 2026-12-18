@@ -16,6 +16,8 @@ export default defineConfig({
       SITE_URL: bindings.text("https://birtalep.com"),
       // Migration dosyaları ./drizzle altında (drizzle-kit generate ile üretilir).
       DB: bindings.d1({ name: "talep-db", id: D1_DATABASE_ID }),
+      // E-posta gönderimi (Cloudflare Email Service). Gönderen adresi birtalep.com alan adından.
+      EMAIL: bindings.sendEmail({ allowedSenderAddresses: ["bildirim@birtalep.com"] }),
     },
   },
 });

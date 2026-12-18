@@ -24,6 +24,9 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   phone: text("phone"),
   role: text("role", { enum: ["user", "admin"] }).notNull().default("user"),
+  // Hesap türü: talep sahibi (müşteri) veya hizmet veren firma.
+  accountType: text("account_type", { enum: ["customer", "company"] }).notNull().default("customer"),
+  lastLoginAt: integer("last_login_at", { mode: "timestamp" }),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   kvkkAcceptedAt: integer("kvkk_accepted_at", { mode: "timestamp" }),
   marketingConsent: integer("marketing_consent", { mode: "boolean" }).notNull().default(false),
@@ -52,6 +55,17 @@ export const verificationTokens = sqliteTable("verification_tokens", {
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
   usedAt: integer("used_at", { mode: "timestamp" }),
 });
+
+// Giriş ve şifre sıfırlama denemeleri (kaba kuvvet koruması).
+export const authAttempts = sqliteTable(
+  "auth_attempts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(), // "login:e-posta" veya "ip:..." gibi
+    createdAt: createdAt(),
+  },
+  (t) => [index("auth_attempts_key_idx").on(t.key, t.createdAt)],
+);
 
 /* ---------- Sektör ve hizmet ağacı ---------- */
 

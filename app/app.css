@@ -18,3 +18,8 @@ html,
 body {
   @apply bg-cream text-ink antialiased;
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
