@@ -5,6 +5,7 @@ import { seo, serviceLd } from "~/lib/seo";
 import { countCompanies, getCityBySlug, getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { locative, POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
+import { getRehber } from "~/content/rehberler";
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
   if (!d) return seo({ title: `Sayfa bulunamadı | ${SITE.name}`, noindex: true });
@@ -59,6 +60,17 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
               <li>Firmanın belgeli rozetine ve biten işlerdeki puanlarına bak.</li>
               <li>Anlaştığın teklifi site üzerinden kabul et; kayıt altında kalsın.</li>
             </ul>
+            {getRehber(service.slug) && (
+              <>
+                <h2 className="mt-8 text-xl font-semibold text-slate-900">Firmaya sorman gerekenler</h2>
+                <ol className="mt-3 list-decimal space-y-1 pl-5">
+                  {getRehber(service.slug)!.sorulacaklar.slice(0, 5).map((q) => <li key={q}>{q}</li>)}
+                </ol>
+                <p className="mt-3">
+                  <Link to={`/hizmet/${service.slug}`} className="font-semibold text-brand-600 hover:text-brand-700">{service.name} rehberinin tamamını oku →</Link>
+                </p>
+              </>
+            )}
           </section>
 
           {siblings.length > 0 && (

@@ -1,6 +1,10 @@
 // Hizmet rehberleri: /hizmet/:slug sayfasında gösterilir (SEO içeriği).
 // Fiyat rakamı yazılmaz; gerçek teklif verisi biriktikçe fiyat rehberleri ayrıca eklenecek.
 
+import { REHBERLER_INSAAT } from "./rehberler-insaat";
+import { REHBERLER_EV } from "./rehberler-ev";
+import { REHBERLER_ISLETME } from "./rehberler-isletme";
+
 export type RehberBolum = { baslik: string; paragraflar?: string[]; maddeler?: string[] };
 export type Rehber = {
   guncelleme: string; // YYYY-MM-DD
@@ -201,6 +205,10 @@ export const REHBERLER: Record<string, Rehber> = {
   },
 };
 
+const TUM_REHBERLER: Record<string, Rehber> = { ...REHBERLER, ...REHBERLER_INSAAT, ...REHBERLER_EV, ...REHBERLER_ISLETME };
+
 export function getRehber(slug: string): Rehber | undefined {
-  return REHBERLER[slug];
+  return TUM_REHBERLER[slug];
 }
+
+export const REHBER_SLUGLARI = Object.keys(TUM_REHBERLER);
