@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/talep-detay";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { SITE } from "~/config";
-import { cities, companies, districts, offers, requestFiles, requests, sectors, services, users } from "~/db/schema";
+import { cities, companies, districts, offers, requestFiles, requests, reviews, sectors, services, users } from "~/db/schema";
 import { notify } from "~/lib/notify.server";
-import { tl } from "~/lib/offer-format";
+import { hasContactInfo, tl } from "~/lib/offer-format";
+import { getReviewForRequest, recomputeRating } from "~/lib/reviews.server";
 import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { fileUrl } from "~/lib/files.server";
@@ -48,7 +50,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     .where(and(eq(offers.requestId, row.r.id), ne(offers.status, "withdrawn")))
     .orderBy(asc(offers.price));
   const accepted = offerRows.find((x) => x.o.status === "accepted");
+  const review = await getReviewForRequest(row.r.id);
   return {
+    review: review ? { rating: review.rating, comment: review.comment, reply: review.reply } : null,
+    acceptedCompany: accepted ? accepted.c.title : null,
     isNew,
     emailVerified: user.emailVerified,
     email: user.email,
@@ -109,12 +114,28 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
     return redirect(`/taleplerim/${row.r.id}?kabul=1`);
   }
+  if (form.get("intent") === "degerlendir" && ["accepted", "completed"].includes(row.r.status) && row.r.acceptedOfferId) {
+    const db = getDb();
+    if (await getReviewForRequest(row.r.id)) return data({ error: "Bu iş için zaten değerlendirme yaptın." }, 400);
+    const rating = Number(form.get("rating"));
+    const comment = String(form.get("comment") ?? "").trim();
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return data({ error: "Lütfen 1 ile 5 arasında bir puan seç." }, 400);
+    if (comment.length > 1000) return data({ error: "Yorum en fazla 1000 karakter olabilir." }, 400);
+    if (comment && hasContactInfo(comment)) return data({ error: "Yoruma telefon numarası ya da e-posta yazma." }, 400);
+    const o = await db.select({ companyId: offers.companyId, ownerUserId: companies.ownerUserId }).from(offers).innerJoin(companies, eq(companies.id, offers.companyId)).where(eq(offers.id, row.r.acceptedOfferId)).get();
+    if (!o) return data({ error: "Kabul ettiğin teklif bulunamadı." }, 400);
+    await db.insert(reviews).values({ id: crypto.randomUUID(), requestId: row.r.id, companyId: o.companyId, userId: row.r.userId, rating, comment: comment || null });
+    await db.update(requests).set({ status: "completed" }).where(eq(requests.id, row.r.id));
+    await recomputeRating(o.companyId);
+    await notify(o.ownerUserId, "review_received", { title: `Yeni değerlendirme: ${"★".repeat(rating)}`, text: `"${row.service.name}" işi için müşterin seni değerlendirdi.${comment ? ` "${comment.slice(0, 120)}"` : ""}`, url: `/firma/talepler/${row.r.id}` }, { email: true, origin: new URL(request.url).origin, button: "Değerlendirmeyi gör" });
+    return redirect(`/taleplerim/${row.r.id}?tesekkur=1`);
+  }
   void sql; void users;
   return data({ error: "Bu işlem yapılamadı." }, 400);
 }
 
 export default function TalepDetay({ loaderData, actionData }: Route.ComponentProps) {
-  const { r, answerRows, photos, isNew, emailVerified, email, offers: offerList, hasAccepted } = loaderData;
+  const { r, answerRows, photos, isNew, emailVerified, email, offers: offerList, hasAccepted, review, acceptedCompany } = loaderData;
   const st = REQUEST_STATUS[r.status];
   const when = /^\d{4}-\d{2}-\d{2}$/.test(r.neededDate ?? "") ? new Date(r.neededDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : r.neededDate;
   const budget = r.budgetMin || r.budgetMax ? `${r.budgetMin ? r.budgetMin.toLocaleString("tr-TR") : "?"} - ${r.budgetMax ? r.budgetMax.toLocaleString("tr-TR") : "?"} TL` : "Belirtilmedi";
@@ -135,6 +156,8 @@ export default function TalepDetay({ loaderData, actionData }: Route.ComponentPr
         </div>
       )}
       {actionData && "error" in actionData && <div className="mt-4"><Alert>{actionData.error}</Alert></div>}
+
+      {["accepted", "completed"].includes(r.status) && acceptedCompany && <ReviewBox company={acceptedCompany} review={review} />}
 
       {offerList.length > 0 && <Offers list={offerList} requestId={r.id} canAccept={r.status === "open" && !hasAccepted} />}
 
@@ -238,5 +261,63 @@ function Offers({ list, requestId, canAccept }: { list: OfferView[]; requestId: 
         ))}
       </div>
     </section>
+  );
+}
+
+function ReviewBox({ company, review }: { company: string; review: { rating: number; comment: string | null; reply: string | null } | null }) {
+  if (review) {
+    return (
+      <section className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
+        <h2 className="text-lg font-extrabold text-ink">Değerlendirmen</h2>
+        <p className="mt-2 text-2xl text-accent-500" aria-label={`${review.rating} yıldız`}>{"★".repeat(review.rating)}<span className="text-slate-200">{"★".repeat(5 - review.rating)}</span></p>
+        {review.comment && <p className="mt-2 whitespace-pre-line text-slate-700">{review.comment}</p>}
+        {review.reply && (
+          <div className="mt-4 rounded-2xl bg-cream p-4 text-sm">
+            <p className="font-semibold text-ink">{company} yanıtladı:</p>
+            <p className="mt-1 whitespace-pre-line text-slate-700">{review.reply}</p>
+          </div>
+        )}
+        <p className="mt-4 text-sm text-slate-500">Teşekkürler! Yorumun firmanın sayfasında diğer müşterilere yol gösteriyor.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="mt-6 rounded-3xl bg-brand-700 p-6 text-white md:p-8">
+      <h2 className="text-xl font-extrabold">İş bitti mi? {company} firmasını değerlendir</h2>
+      <p className="mt-1 text-white/80">Puanın ve yorumun firmanın sayfasında yayınlanır; diğer müşterilerin doğru seçim yapmasına yardım eder.</p>
+      <Form method="post" className="mt-5 space-y-4">
+        <input type="hidden" name="intent" value="degerlendir" />
+        <fieldset>
+          <legend className="text-sm font-semibold">Puanın</legend>
+          <StarPicker />
+        </fieldset>
+        <label className="block">
+          <span className="text-sm font-semibold">Yorumun (isteğe bağlı)</span>
+          <textarea name="comment" rows={3} maxLength={1000} placeholder="Firma zamanında geldi mi? İşçilik nasıldı? Fiyat teklifle uyumlu muydu?" className="mt-2 w-full rounded-2xl border-0 bg-white/95 p-4 text-ink placeholder:text-slate-400 focus:ring-2 focus:ring-accent-500" />
+        </label>
+        <button className="rounded-full bg-accent-500 px-6 py-3 font-bold text-ink hover:brightness-95">Değerlendirmeyi gönder</button>
+      </Form>
+    </section>
+  );
+}
+
+function StarPicker() {
+  const [value, setValue] = useState(0);
+  const [hover, setHover] = useState(0);
+  const shown = hover || value;
+  const labels = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Çok iyi"];
+  return (
+    <div className="mt-2 flex items-center gap-3">
+      <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className={`cursor-pointer text-4xl leading-none transition ${n <= shown ? "text-accent-500" : "text-white/30"}`} onMouseEnter={() => setHover(n)}>
+            <input type="radio" name="rating" value={n} required className="sr-only" checked={value === n} onChange={() => setValue(n)} />
+            <span aria-hidden>★</span>
+            <span className="sr-only">{n} yıldız</span>
+          </label>
+        ))}
+      </div>
+      {shown > 0 && <span className="text-sm font-semibold">{labels[shown]}</span>}
+    </div>
   );
 }

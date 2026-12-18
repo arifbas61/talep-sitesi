@@ -96,7 +96,7 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">{welcome ? `Hoş geldin, ${first}!` : `Merhaba, ${first}`}</h1>
         </div>
         <div className="flex gap-2">
-        {user.role === "admin" && <Link to="/yonetim/firmalar" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Yönetim</Link>}
+        {user.role === "admin" && <Link to="/yonetim" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Yönetim</Link>}
         <Form method="post" action="/cikis">
           <button className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-white">Çıkış yap</button>
         </Form>

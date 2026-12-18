@@ -2,7 +2,8 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/firma-talep";
 import { and, eq, sql } from "drizzle-orm";
 import { SITE } from "~/config";
-import { cities, districts, offers, requestFiles, requests, sectors, services, users } from "~/db/schema";
+import { cities, districts, offers, requestFiles, requests, reviews, sectors, services, users } from "~/db/schema";
+import { getReviewForRequest } from "~/lib/reviews.server";
 import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { getCompanyByOwner } from "~/lib/company.server";
@@ -49,7 +50,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const accepted = offer?.status === "accepted";
   const [first, ...rest] = row.customer.name.split(" ");
   const open = row.r.status === "open" && row.r.deadlineAt > new Date();
+  const rv = accepted ? await getReviewForRequest(row.r.id) : null;
   return {
+    review: rv && rv.status === "published" ? { rating: rv.rating, comment: rv.comment, reply: rv.reply } : null,
     r: {
       id: row.r.id,
       service: row.service.name,
@@ -83,6 +86,17 @@ export async function action({ request, params }: Route.ActionArgs) {
   const intent = form.get("intent");
   const origin = new URL(request.url).origin;
   const open = row.r.status === "open" && row.r.deadlineAt > new Date();
+
+  if (intent === "yanitla") {
+    if (offer?.status !== "accepted") return data({ errors: { form: "Bu işlem yapılamadı." } as Errors }, 400);
+    const rv = await getReviewForRequest(row.r.id);
+    if (!rv || rv.reply) return data({ errors: { form: "Yanıtlanacak değerlendirme yok." } as Errors }, 400);
+    const reply = String(form.get("reply") ?? "").trim();
+    if (reply.length < 5 || reply.length > 1000) return data({ errors: { form: "Yanıt 5 ile 1000 karakter arasında olmalı." } as Errors }, 400);
+    if (hasContactInfo(reply)) return data({ errors: { form: "Yanıta telefon ya da e-posta yazma." } as Errors }, 400);
+    await db.update(reviews).set({ reply }).where(eq(reviews.id, rv.id));
+    return redirect(`/firma/talepler/${row.r.id}`);
+  }
 
   if (intent === "geri-cek") {
     if (!offer || offer.status !== "active") return data({ errors: { form: "Geri çekilecek teklif yok." } as Errors }, 400);
@@ -169,6 +183,22 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
             <div className="mt-6 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
               <p className="font-bold text-emerald-900">Teklifin kabul edildi 🎉 Müşterinin iletişim bilgileri:</p>
               <p className="mt-2 text-emerald-900">{d.customer.name}<br />{d.customer.phone ?? "Telefon eklenmemiş"}<br />{d.customer.email}</p>
+            </div>
+          )}
+          {d.review && (
+            <div className="mt-6 rounded-2xl bg-cream p-5">
+              <p className="font-bold text-ink">Müşterinin değerlendirmesi</p>
+              <p className="mt-1 text-2xl text-accent-500">{"★".repeat(d.review.rating)}<span className="text-slate-300">{"★".repeat(5 - d.review.rating)}</span></p>
+              {d.review.comment && <p className="mt-1 whitespace-pre-line text-slate-700">{d.review.comment}</p>}
+              {d.review.reply ? (
+                <p className="mt-3 rounded-xl bg-white p-3 text-sm text-slate-700"><b>Yanıtın:</b> {d.review.reply}</p>
+              ) : (
+                <Form method="post" className="mt-3 space-y-2">
+                  <input type="hidden" name="intent" value="yanitla" />
+                  <textarea name="reply" rows={2} maxLength={1000} required placeholder="Müşterine teşekkür et ya da yorumuna kısaca yanıt ver. Yanıtın firma sayfanda görünür." className={input} />
+                  <button className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">Yanıtla</button>
+                </Form>
+              )}
             </div>
           )}
           {d.offer && (

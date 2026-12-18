@@ -1,6 +1,6 @@
 import { data } from "react-router";
 import type { Route } from "./+types/yasal";
-import { SITE } from "~/config";
+import { COMPANY, SITE } from "~/config";
 import { seo } from "~/lib/seo";
 
 type Doc = { title: string; updated: string; sections: { h: string; p: string[] }[] };
@@ -55,6 +55,12 @@ const DOCS: Record<string, Doc> = {
           `KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı ${SITE.supportEmail} adresine iletebilirsiniz; en geç 30 gün içinde yanıtlanır.`,
         ],
       },
+      {
+        h: "Çerezler",
+        p: [
+          "Sitede yalnızca oturumunuzu açık tutmak ve güvenliği sağlamak için zorunlu çerezler kullanılır. Reklam veya takip çerezi kullanılmaz; bu nedenle ayrıca çerez onayı istenmez.",
+        ],
+      },
     ],
   },
   "kullanim-kosullari": {
@@ -85,7 +91,10 @@ const DOCS: Record<string, Doc> = {
       },
       {
         h: "5. Değerlendirmeler",
-        p: ["Değerlendirmeler yalnızca gerçekleşen işler için yapılabilir. Hakaret, kişisel veri veya reklam içeren yorumlar yayınlanmaz."],
+        p: [
+          "Değerlendirmeyi yalnızca bir teklifi kabul edip işi o firmayla yapan talep sahibi yazabilir; her iş için bir değerlendirme yapılır. Firma, değerlendirmeye bir kez yanıt verebilir.",
+          "Hakaret, kişisel veri, telefon numarası veya reklam içeren yorumlar yayından kaldırılır. Firmanın puanı, yayındaki değerlendirmelerin ortalamasıdır; puanlar satın alınamaz ve değiştirilemez.",
+        ],
       },
       {
         h: "6. Yasaklı kullanım",
@@ -109,12 +118,32 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   return seo({ title: `${loaderData?.doc.title ?? "Yasal"} | ${SITE.name}`, path: location.pathname });
 }
 
+const companyRows: [string, string][] = [
+  ["Ticaret unvanı", COMPANY.title],
+  ["Adres", COMPANY.address],
+  ["MERSİS no", COMPANY.mersisNo],
+  ["Vergi dairesi / no", [COMPANY.taxOffice, COMPANY.taxNo].filter(Boolean).join(" / ")],
+  ["KEP adresi", COMPANY.kepAddress],
+  ["E-posta", SITE.supportEmail],
+];
+
 export default function Yasal({ loaderData }: Route.ComponentProps) {
   const { doc } = loaderData;
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 md:py-16">
       <h1 className="text-3xl font-extrabold tracking-tight text-ink">{doc.title}</h1>
       <p className="mt-2 text-sm text-slate-500">Son güncelleme: {doc.updated}</p>
+      <section className="mt-6 rounded-2xl bg-cream p-5 text-sm">
+        <h2 className="font-bold text-ink">Veri sorumlusu ve hizmet sağlayıcı</h2>
+        <dl className="mt-2 grid gap-1 sm:grid-cols-[160px_1fr]">
+          {companyRows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-slate-500">{k}</dt>
+              <dd className="text-ink">{v || <span className="text-slate-400">Şirket kuruluş aşamasında, eklenecek</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <div className="mt-8 space-y-8">
         {doc.sections.map((s) => (
           <section key={s.h}>

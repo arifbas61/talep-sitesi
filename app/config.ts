@@ -6,5 +6,18 @@ export const SITE = {
   tagline: "Tek talep, onlarca teklif",
   description:
     "İşini bir kez yaz; bölgendeki belgeli firmalar dakikalar içinde fiyat versin. Teklifleri yan yana koy, en uygununu seç.",
-  supportEmail: "destek@birtalep.com",
+  supportEmail: "info@birtalep.com",
+};
+
+/**
+ * Şirket bilgileri. Şirket henüz kurulmadı: kurulunca bu alanları doldurmak yeterli,
+ * yasal sayfalar ve alt bilgi kendiliğinden güncellenir.
+ */
+export const COMPANY = {
+  title: "", // Ticaret unvanı, örn. "Birtalep Teknoloji A.Ş."
+  address: "", // Açık adres
+  mersisNo: "",
+  taxOffice: "",
+  taxNo: "",
+  kepAddress: "",
 };

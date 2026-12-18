@@ -7,6 +7,7 @@ import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { getCompanyExtras } from "~/lib/company.server";
 import { fileUrl } from "~/lib/files.server";
+import { AdminNav } from "~/components/AdminNav";
 
 export function meta() {
   return [{ title: `Firma onayları | ${SITE.name}` }, { name: "robots", content: "noindex" }];
@@ -89,8 +90,7 @@ export default function YonetimFirmalar({ loaderData, actionData }: Route.Compon
   const { list, tab } = loaderData;
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <p className="text-sm font-semibold text-brand-600">Yönetim</p>
-      <h1 className="text-3xl font-extrabold tracking-tight text-ink">Firma onayları</h1>
+      <AdminNav title="Firma onayları" />
       <nav className="mt-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link key={t.v} to={`?durum=${t.v}`} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === t.v ? "bg-ink text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>{t.t}</Link>
