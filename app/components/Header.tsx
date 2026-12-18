@@ -12,12 +12,14 @@ export function Logo() {
 }
 
 const nav = [
-  { to: "/hizmetler", label: "Hizmetler" },
-  { to: "/#nasil-calisir", label: "Nasıl çalışır?" },
-  { to: "/#firmalar-icin", label: "Firmalar için" },
+  { to: "/hizmetler", label: "Tüm hizmetler" },
+  { to: "/nasil-calisir", label: "Nasıl çalışır?" },
+  { to: "/hizmet-ver", label: "Hizmet ver" },
 ];
 
-export function Header() {
+type NavSector = { name: string; slug: string; icon: string };
+
+export function Header({ sectors = [] }: { sectors?: NavSector[] }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -25,7 +27,7 @@ export function Header() {
         <Logo />
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
           {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive && !n.to.includes("#") ? "text-brand-700" : "hover:text-slate-900")}>
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? "text-brand-700" : "hover:text-slate-900")}>
               {n.label}
             </NavLink>
           ))}
@@ -38,10 +40,32 @@ export function Header() {
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
         </button>
       </div>
+      {sectors.length > 0 && (
+        <nav aria-label="Sektörler" className="hidden border-t border-slate-100 md:block">
+          <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 text-sm">
+            {sectors.map((s) => (
+              <li key={s.slug} className="shrink-0">
+                <NavLink
+                  to={`/sektor/${s.slug}`}
+                  className={({ isActive }) =>
+                    `block border-b-2 px-3 py-2.5 font-medium ${isActive ? "border-brand-600 text-brand-700" : "border-transparent text-slate-600 hover:text-slate-900"}`
+                  }
+                >
+                  {s.name}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {open && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           {nav.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 font-medium text-slate-700">{n.label}</Link>
+          ))}
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Sektörler</p>
+          {sectors.map((s) => (
+            <Link key={s.slug} to={`/sektor/${s.slug}`} onClick={() => setOpen(false)} className="block py-1.5 text-slate-700">{s.icon} {s.name}</Link>
           ))}
           <div className="mt-3 flex gap-3">
             <Link to="/giris" className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">Giriş yap</Link>

@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb } from "./db.server";
-import { sectors, services } from "~/db/schema";
+import { cities, companies, companyRegions, companyServices, sectors, services } from "~/db/schema";
 
 export async function listSectorsWithServices() {
   const db = getDb();
@@ -46,3 +46,55 @@ export function normalizeTr(s: string) {
     .toLocaleLowerCase("tr-TR")
     .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
 }
+
+
+export async function listCities() {
+  return getDb().select().from(cities).orderBy(asc(cities.name));
+}
+
+export async function getCityBySlug(slug: string) {
+  return getDb().query.cities.findFirst({ where: eq(cities.slug, slug) });
+}
+
+/** Bir ilde, bir hizmette onaylı firma sayısı (gerçek veri; uydurma sayı gösterilmez). */
+export async function countCompanies(opts: { serviceId?: number; cityId?: number }) {
+  const db = getDb();
+  const conds = [eq(companies.status, "approved")];
+  let q = db.select({ n: sql<number>`count(distinct ${companies.id})` }).from(companies).$dynamic();
+  if (opts.serviceId) {
+    q = q.innerJoin(companyServices, eq(companyServices.companyId, companies.id));
+    conds.push(eq(companyServices.serviceId, opts.serviceId));
+  }
+  if (opts.cityId) {
+    q = q.innerJoin(companyRegions, eq(companyRegions.companyId, companies.id));
+    conds.push(eq(companyRegions.cityId, opts.cityId));
+  }
+  const row = await q.where(and(...conds)).get();
+  return row?.n ?? 0;
+}
+
+/** Türkçe il adı ekleri: "İstanbul'da", "Ankara'da", "İzmir'de" */
+export function locative(name: string) {
+  const vowels = name.toLocaleLowerCase("tr-TR").match(/[aeıioöuü]/g) ?? [];
+  const last = vowels.at(-1) ?? "a";
+  const back = "aıou".includes(last);
+  const lastChar = name.toLocaleLowerCase("tr-TR").at(-1) ?? "";
+  const hard = "fstkçşhp".includes(lastChar);
+  return `${name}'${hard ? "t" : "d"}${back ? "a" : "e"}`;
+}
+
+export const POPULAR_SERVICE_SLUGS = [
+  "boya-badana",
+  "evden-eve-nakliyat",
+  "ev-temizligi",
+  "komple-ev-tadilati",
+  "klima-montaj-ve-bakim",
+  "kombi-bakim-ve-tamiri",
+  "web-sitesi-yapimi",
+  "koltuk-yikama",
+  "parca-esya-tasima",
+  "su-tesisati",
+  "ozel-ders",
+  "dugun-organizasyonu",
+];
+export const POPULAR_CITY_SLUGS = ["istanbul", "ankara", "izmir", "bursa", "antalya", "kocaeli", "adana", "konya"];

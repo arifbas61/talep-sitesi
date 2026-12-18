@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmet";
 import { SITE } from "~/config";
-import { getServiceBySlug } from "~/lib/catalog.server";
+import { getServiceBySlug, listCities, POPULAR_CITY_SLUGS } from "~/lib/catalog.server";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
@@ -16,7 +16,8 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export async function loader({ params }: Route.LoaderArgs) {
   const data = await getServiceBySlug(params.slug);
   if (!data) throw new Response("Bulunamadı", { status: 404 });
-  return data;
+  const cities = (await listCities()).filter((c) => POPULAR_CITY_SLUGS.includes(c.slug));
+  return { ...data, cities };
 }
 
 const faq = (n: string) => [
@@ -26,7 +27,7 @@ const faq = (n: string) => [
 ];
 
 export default function Hizmet({ loaderData }: Route.ComponentProps) {
-  const { service, sector, siblings } = loaderData;
+  const { service, sector, siblings, cities } = loaderData;
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Breadcrumbs items={[{ label: "Hizmetler", to: "/hizmetler" }, { label: sector.name, to: `/sektor/${sector.slug}` }, { label: service.name }]} />
@@ -47,6 +48,14 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
               </div>
             ))}
           </dl>
+
+          <h2 className="mt-12 text-xl font-semibold text-slate-900">İllere göre {service.name.toLocaleLowerCase("tr-TR")}</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {cities.map((c) => (
+              <Link key={c.id} to={`/il/${c.slug}/${service.slug}`} className="rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:border-brand-500 hover:text-brand-700">{c.name} {service.name}</Link>
+            ))}
+            <Link to="/iller" className="px-3 py-1.5 text-sm font-semibold text-brand-600">Tüm iller →</Link>
+          </div>
 
           {siblings.length > 0 && (
             <>
@@ -69,8 +78,7 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
               <li>✓ Zorunluluk yok, karşılaştırıp seçin</li>
             </ul>
             <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">Talep oluştur</Link>
-            <p className="mt-3 text-center text-xs text-slate-500">Talep formu bir sonraki adımda eklenecek.</p>
-          </div>
+                      </div>
         </aside>
       </div>
     </div>

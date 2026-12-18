@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { SITE } from "~/config";
-import { listSectorsWithServices } from "~/lib/catalog.server";
+import { listCities, listSectorsWithServices, POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "~/lib/catalog.server";
+import { ServiceCard } from "~/components/ServiceCard";
 import { ServiceSearch } from "~/components/ServiceSearch";
 import { SectorCard } from "~/components/SectorCard";
 
@@ -13,11 +14,10 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const sectors = await listSectorsWithServices();
-  return { sectors };
+  const [sectors, cities] = await Promise.all([listSectorsWithServices(), listCities()]);
+  return { sectors, cities };
 }
 
-const popular = ["evden-eve-nakliyat", "boya-badana", "ev-temizligi", "web-sitesi-yapimi", "klima-montaj-ve-bakim", "komple-ev-tadilati"];
 
 const customerSteps = [
   { n: "1", t: "Hizmeti seçin", d: "Sektörü ve ihtiyacınız olan hizmeti seçin, birkaç soruyu yanıtlayın." },
@@ -32,9 +32,10 @@ const companyPerks = [
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { sectors } = loaderData;
-  const allServices = sectors.flatMap((s) => s.services);
-  const popularServices = popular.map((slug) => allServices.find((s) => s.slug === slug)).filter(Boolean) as typeof allServices;
+  const { sectors, cities } = loaderData;
+  const allServices = sectors.flatMap((s) => s.services.map((v) => ({ ...v, icon: s.icon, sectorName: s.name })));
+  const popularServices = POPULAR_SERVICE_SLUGS.map((slug) => allServices.find((s) => s.slug === slug)).filter((s) => s !== undefined);
+  const popularCities = POPULAR_CITY_SLUGS.map((slug) => cities.find((c) => c.slug === slug)).filter((c) => c !== undefined);
 
   return (
     <>
@@ -48,10 +49,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="mt-8"><ServiceSearch /></div>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-500">Popüler:</span>
-            {popularServices.map((s) => (
+            {popularServices.slice(0, 6).map((s) => (
               <Link key={s.slug} to={`/hizmet/${s.slug}`} className="rounded-full bg-white px-3 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:text-brand-700 hover:ring-brand-500">{s.name}</Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-16">
+        <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">Popüler hizmetler</h2>
+        <p className="mt-2 text-slate-600">En çok talep edilen hizmetler için hemen teklif alın.</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {popularServices.map((s) => <ServiceCard key={s.slug} name={s.name} slug={s.slug} icon={s.icon} sectorName={s.sectorName} />)}
         </div>
       </section>
 
@@ -84,13 +93,24 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pt-16">
+        <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">İllere göre hizmetler</h2>
+        <p className="mt-2 text-slate-600">81 ilde, bölgenizdeki firmalardan teklif alın.</p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {popularCities.map((c) => (
+            <Link key={c.id} to={`/il/${c.slug}`} className="rounded-full border border-slate-200 px-4 py-2 font-medium text-slate-700 hover:border-brand-500 hover:text-brand-700">{c.name}</Link>
+          ))}
+          <Link to="/iller" className="px-4 py-2 font-semibold text-brand-600">Tüm iller →</Link>
+        </div>
+      </section>
+
       <section id="firmalar-icin" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-16">
         <div className="grid items-center gap-10 rounded-3xl bg-brand-900 p-8 text-white md:grid-cols-2 md:p-12">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-brand-100">Firmalar için</p>
             <h2 className="mt-3 text-3xl font-bold">Yeni müşterilere teklif verin, işinizi büyütün</h2>
             <p className="mt-4 text-brand-100">Firmanızı kaydedin, hizmet verdiğiniz alanları ve illeri seçin. Uygun talepler geldiğinde hemen teklif verin.</p>
-            <Link to="/kayit?tur=firma" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Firma olarak katıl</Link>
+            <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Firma olarak katıl</Link>
           </div>
           <ul className="space-y-4">
             {companyPerks.map((p) => (

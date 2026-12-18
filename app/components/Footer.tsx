@@ -13,13 +13,19 @@ export function Footer() {
           <p className="font-semibold text-slate-900">Hizmet alanları</p>
           <ul className="mt-3 space-y-2 text-slate-600">
             <li><Link to="/hizmetler">Tüm hizmetler</Link></li>
-            <li><Link to="/#nasil-calisir">Nasıl çalışır?</Link></li>
+            <li><Link to="/nasil-calisir">Nasıl çalışır?</Link></li>
+            <li><Link to="/iller">İllere göre hizmetler</Link></li>
+            <li><Link to="/il/istanbul/evden-eve-nakliyat">İstanbul Evden Eve Nakliyat</Link></li>
+            <li><Link to="/il/istanbul/boya-badana">İstanbul Boya Badana</Link></li>
+            <li><Link to="/il/ankara/ev-temizligi">Ankara Ev Temizliği</Link></li>
+            <li><Link to="/il/izmir/evden-eve-nakliyat">İzmir Evden Eve Nakliyat</Link></li>
           </ul>
         </div>
         <div>
           <p className="font-semibold text-slate-900">Firmalar</p>
           <ul className="mt-3 space-y-2 text-slate-600">
-            <li><Link to="/#firmalar-icin">Firma olarak katıl</Link></li>
+            <li><Link to="/hizmet-ver">Hizmet veren olarak katıl</Link></li>
+            <li><Link to="/giris">Firma girişi</Link></li>
           </ul>
         </div>
         <div>
