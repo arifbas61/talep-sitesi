@@ -5,17 +5,21 @@ import { faqLd, seo, serviceLd } from "~/lib/seo";
 import { getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
+import { getRehber } from "~/content/rehberler";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
   if (!data) return seo({ title: `Hizmet bulunamadı | ${SITE.name}`, noindex: true });
   const n = data.service.name;
   const path = `/hizmet/${data.service.slug}`;
-  const description = `${n} için ücretsiz talep oluştur, bölgendeki belgeli firmalardan fiyat teklifi al ve karşılaştır. Teklif almak ücretsiz.`;
+  const rehber = getRehber(data.service.slug);
+  const description = rehber
+    ? rehber.ozet
+    : `${n} için ücretsiz talep oluştur, bölgendeki belgeli firmalardan fiyat teklifi al ve karşılaştır. Teklif almak ücretsiz.`;
   return seo({
     title: `${n} fiyatları ve teklifleri | ${SITE.name}`,
     description,
     path,
-    jsonLd: [serviceLd({ name: n, description, path, sector: data.sector.name }), faqLd(faq(n))],
+    jsonLd: [serviceLd({ name: n, description, path, sector: data.sector.name }), faqLd([...(rehber?.sss ?? []), ...faq(n)])],
   });
 }
 
@@ -34,6 +38,8 @@ const faq = (n: string) => [
 
 export default function Hizmet({ loaderData }: Route.ComponentProps) {
   const { service, sector, siblings, cities } = loaderData;
+  const rehber = getRehber(service.slug);
+  const sss = [...(rehber?.sss ?? []), ...faq(service.name)];
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Breadcrumbs items={[{ label: "Hizmetler", to: "/hizmetler" }, { label: sector.name, to: `/sektor/${sector.slug}` }, { label: service.name }]} />
@@ -45,9 +51,11 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
             {service.description ?? `İşini birkaç soruda anlat; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren belgeli firmalar sana teklif göndersin.`}
           </p>
 
+          {rehber && <RehberBlok rehber={rehber} hizmet={service.name} slug={service.slug} />}
+
           <h2 className="mt-12 text-xl font-semibold text-slate-900">Sık sorulan sorular</h2>
           <dl className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200">
-            {faq(service.name).map((f) => (
+            {sss.map((f) => (
               <div key={f.q} className="p-5">
                 <dt className="font-semibold text-slate-900">{f.q}</dt>
                 <dd className="mt-1 text-slate-600">{f.a}</dd>
@@ -88,5 +96,38 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
         </aside>
       </div>
     </div>
+  );
+}
+
+function RehberBlok({ rehber, hizmet, slug }: { rehber: NonNullable<ReturnType<typeof getRehber>>; hizmet: string; slug: string }) {
+  const tarih = new Date(rehber.guncelleme + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  return (
+    <article className="mt-12">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-2xl font-bold text-slate-900">{hizmet} rehberi</h2>
+        <p className="text-xs text-slate-500">Son güncelleme: <time dateTime={rehber.guncelleme}>{tarih}</time></p>
+      </div>
+      <p className="mt-3 text-slate-600">{rehber.ozet}</p>
+      {rehber.bolumler.map((b) => (
+        <section key={b.baslik} className="mt-8">
+          <h3 className="text-lg font-semibold text-slate-900">{b.baslik}</h3>
+          {b.paragraflar?.map((p) => <p key={p} className="mt-3 leading-relaxed text-slate-700">{p}</p>)}
+          {b.maddeler && (
+            <ul className="mt-3 space-y-2">
+              {b.maddeler.map((m) => (
+                <li key={m} className="flex gap-2 text-slate-700"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-500" aria-hidden />{m}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      <section className="mt-10 rounded-2xl bg-brand-50 p-6">
+        <h3 className="text-lg font-semibold text-slate-900">Teklif alırken firmaya sor</h3>
+        <ol className="mt-4 list-decimal space-y-2 pl-5 text-slate-700">
+          {rehber.sorulacaklar.map((q) => <li key={q}>{q}</li>)}
+        </ol>
+        <Link to={`/talep-olustur?hizmet=${slug}`} className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700">Talebini oluştur, teklifleri karşılaştır</Link>
+      </section>
+    </article>
   );
 }
