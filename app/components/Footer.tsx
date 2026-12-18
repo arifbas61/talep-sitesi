@@ -1,3 +1,4 @@
+import { Logo } from "./Header";
 import { Link } from "react-router";
 import { SITE } from "~/config";
 
@@ -6,7 +7,7 @@ export function Footer() {
     <footer className="mt-24 bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm md:grid-cols-4">
         <div>
-          <p className="text-lg font-extrabold"><span className="text-accent-500">bir</span>talep</p>
+          <Logo dark />
           <p className="mt-2 text-white/60">{SITE.slogan}</p>
         </div>
         <div>

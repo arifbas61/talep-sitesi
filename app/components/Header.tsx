@@ -2,11 +2,24 @@ import { Link, NavLink } from "react-router";
 import { useState } from "react";
 import { SITE } from "~/config";
 
-export function Logo() {
+export function LogoMark({ size = 36, dark = false }: { size?: number; dark?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2 font-extrabold tracking-tight text-slate-900">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-lg font-extrabold text-accent-500" aria-hidden>1</span>
-      <span className="text-xl"><span className="text-brand-600">bir</span>talep</span>
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <rect x="18" y="10" width="28" height="40" rx="8" transform="rotate(-17 32 60)" fill={dark ? "#6d6af5" : "#c7cbff"} />
+      <rect x="18" y="10" width="28" height="40" rx="8" transform="rotate(17 32 60)" fill="#ffc21a" />
+      <rect x="18" y="12" width="28" height="40" rx="8" fill={dark ? "#ffffff" : "#4338ca"} />
+      <path d="M25 32l5 5 9-10" fill="none" stroke={dark ? "#4338ca" : "#ffffff"} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Logo({ dark = false }: { dark?: boolean }) {
+  return (
+    <Link to="/" aria-label={`${SITE.name} ana sayfa`} className="flex items-center gap-2">
+      <LogoMark dark={dark} />
+      <span className={`text-[1.4rem] font-extrabold leading-none tracking-[-0.045em] ${dark ? "text-white" : "text-ink"}`}>
+        <span className={`font-semibold ${dark ? "text-accent-500" : "text-brand-600"}`}>bir</span>talep
+      </span>
     </Link>
   );
 }
