@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/il";
 import { SITE } from "~/config";
-import { getCityBySlug, listSectorsWithServices, locative } from "~/lib/catalog.server";
+import { getCityBySlug, listSectorsWithServices } from "~/lib/catalog.server";
+import { locative } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: d }: Route.MetaArgs) {

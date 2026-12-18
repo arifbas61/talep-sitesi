@@ -9,7 +9,9 @@
     "typecheck": "cf workers types && react-router typegen && tsc -b",
     "postinstall": "cf workers types || true",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "cf d1 migrations apply 14d18ccd-39d6-4755-857c-d1045d7818a0 --local --dir drizzle"
+    "db:migrate:local": "cf d1 migrations apply 5eb33d5f-22f3-4b2e-924d-957a396e97d2 --local --dir drizzle",
+    "db:migrate:remote": "cf d1 migrations apply 5eb33d5f-22f3-4b2e-924d-957a396e97d2 --dir drizzle",
+    "deploy": "npm run db:migrate:remote && cf deploy"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

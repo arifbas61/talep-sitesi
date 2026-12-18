@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmetler";
 import { SITE } from "~/config";
-import { listSectorsWithServices, normalizeTr } from "~/lib/catalog.server";
+import { listSectorsWithServices } from "~/lib/catalog.server";
+import { normalizeTr } from "~/lib/catalog";
 import { ServiceSearch } from "~/components/ServiceSearch";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 

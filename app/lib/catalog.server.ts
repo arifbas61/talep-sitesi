@@ -41,13 +41,6 @@ export async function getServiceBySlug(slug: string) {
 }
 
 /** Türkçe karakterleri dikkate alan basit arama */
-export function normalizeTr(s: string) {
-  return s
-    .toLocaleLowerCase("tr-TR")
-    .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
-}
-
-
 export async function listCities() {
   return getDb().select().from(cities).orderBy(asc(cities.name));
 }
@@ -74,13 +67,4 @@ export async function countCompanies(opts: { serviceId?: number; cityId?: number
 }
 
 /** Türkçe il adı ekleri: "İstanbul'da", "Ankara'da", "İzmir'de" */
-export function locative(name: string) {
-  const vowels = name.toLocaleLowerCase("tr-TR").match(/[aeıioöuü]/g) ?? [];
-  const last = vowels.at(-1) ?? "a";
-  const back = "aıou".includes(last);
-  const lastChar = name.toLocaleLowerCase("tr-TR").at(-1) ?? "";
-  const hard = "fstkçşhp".includes(lastChar);
-  return `${name}'${hard ? "t" : "d"}${back ? "a" : "e"}`;
-}
-
-export { POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "./catalog";
+export { POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS, locative, normalizeTr } from "./catalog";

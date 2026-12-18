@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmet";
 import { SITE } from "~/config";
-import { getServiceBySlug, listCities, POPULAR_CITY_SLUGS } from "~/lib/catalog.server";
+import { getServiceBySlug, listCities } from "~/lib/catalog.server";
+import { POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {

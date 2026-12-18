@@ -1,8 +1,7 @@
 import { bindings, defineConfig } from "cf/config";
 
-// D1 veritabanı kimliği: Cloudflare'de veritabanı oluşturulunca (onayla) gerçek değer yazılacak.
-// Yerel geliştirmede bu sahte kimlik kullanılır ve veriler .cloudflare/state altında tutulur.
-export const D1_DATABASE_ID = "14d18ccd-39d6-4755-857c-d1045d7818a0";
+// Cloudflare'deki gerçek D1 veritabanı (talep-db). Yerel geliştirmede veriler .cloudflare/state altında tutulur.
+export const D1_DATABASE_ID = "5eb33d5f-22f3-4b2e-924d-957a396e97d2";
 
 export default defineConfig({
   worker: {
@@ -11,9 +10,10 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./workers/app.ts",
     observability: { enabled: true },
+    domains: ["birtalep.com", "www.birtalep.com"],
     env: {
       SITE_NAME: bindings.text("birtalep"),
-      SITE_URL: bindings.text("http://localhost:5173"),
+      SITE_URL: bindings.text("https://birtalep.com"),
       // Migration dosyaları ./drizzle altında (drizzle-kit generate ile üretilir).
       DB: bindings.d1({ name: "talep-db", id: D1_DATABASE_ID }),
     },
