@@ -131,7 +131,10 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
           {isCompany ? (
             <Link to="/hesabim/firma" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Firma profilim</Link>
           ) : (
-            <Link to="/hizmetler" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Talep oluştur</Link>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/talep-olustur" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Talep oluştur</Link>
+              <Link to="/taleplerim" className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Taleplerim</Link>
+            </div>
           )}
         </div>
       </div>

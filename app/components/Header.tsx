@@ -58,7 +58,7 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
         </nav>
         <div className="hidden items-center gap-3 md:flex">
           {user ? <UserChip user={user} /> : <Link to="/giris" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Giriş yap</Link>}
-          <Link to="/hizmetler" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">İşini yaz</Link>
+          <Link to="/talep-olustur" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">İşini yaz</Link>
         </div>
         <button onClick={() => setOpen(!open)} className="rounded-lg p-2 text-slate-700 md:hidden" aria-label="Menüyü aç">
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
@@ -93,7 +93,7 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
           ))}
           <div className="mt-3 flex gap-3">
             <Link to={user ? "/hesabim" : "/giris"} onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
-            <Link to="/hizmetler" className="flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
+            <Link to="/talep-olustur" className="flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
           </div>
         </div>
       )}

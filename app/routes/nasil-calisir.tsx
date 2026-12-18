@@ -32,7 +32,7 @@ export default function NasilCalisir() {
           </li>
         ))}
       </ol>
-      <div className="mt-6"><Link to="/hizmetler" className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white">Hizmet seç ve teklif al</Link></div>
+      <div className="mt-6"><Link to="/talep-olustur" className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white">Hizmet seç ve teklif al</Link></div>
 
       <h2 className="mt-14 text-xl font-semibold text-slate-900">Hizmet veren firmalar için</h2>
       <ol className="mt-5 grid gap-5 md:grid-cols-3">

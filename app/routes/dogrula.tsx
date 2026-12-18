@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/dogrula";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { SITE } from "~/config";
-import { users } from "~/db/schema";
+import { requests, users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { consumeVerificationToken } from "~/lib/auth.server";
 import { AuthCard } from "~/components/Form";
@@ -14,7 +14,12 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   const token = new URL(request.url).searchParams.get("t") ?? "";
   const userId = token ? await consumeVerificationToken(token, "email_verify") : null;
-  if (userId) await getDb().update(users).set({ emailVerified: true }).where(eq(users.id, userId));
+  if (userId) {
+    const db = getDb();
+    await db.update(users).set({ emailVerified: true }).where(eq(users.id, userId));
+    // Doğrulama bekleyen talepleri firmalara aç.
+    await db.update(requests).set({ status: "open" }).where(and(eq(requests.userId, userId), eq(requests.status, "pending_review")));
+  }
   return { ok: Boolean(userId) };
 }
 
