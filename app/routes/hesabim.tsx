@@ -95,9 +95,12 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
           <p className="text-sm font-semibold text-brand-600">{isCompany ? "Hizmet veren hesabı" : "Talep sahibi hesabı"}</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">{welcome ? `Hoş geldin, ${first}!` : `Merhaba, ${first}`}</h1>
         </div>
+        <div className="flex gap-2">
+        {user.role === "admin" && <Link to="/yonetim/firmalar" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Yönetim</Link>}
         <Form method="post" action="/cikis">
           <button className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-white">Çıkış yap</button>
         </Form>
+        </div>
       </div>
 
       {!user.emailVerified && (
@@ -126,7 +129,7 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
             </p>
           </div>
           {isCompany ? (
-            <span className="rounded-full bg-white/15 px-5 py-3 text-sm font-semibold">Çok yakında</span>
+            <Link to="/hesabim/firma" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Firma profilim</Link>
           ) : (
             <Link to="/hizmetler" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Talep oluştur</Link>
           )}

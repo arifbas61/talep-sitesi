@@ -137,8 +137,11 @@ export const companies = sqliteTable("companies", {
   cityId: integer("city_id").references(() => cities.id),
   address: text("address"),
   foundedYear: integer("founded_year"),
-  status: text("status", { enum: ["pending", "approved", "rejected", "suspended"] }).notNull().default("pending"),
+  // draft: profil dolduruluyor, pending: onay bekliyor
+  status: text("status", { enum: ["draft", "pending", "approved", "rejected", "suspended"] }).notNull().default("pending"),
   rejectReason: text("reject_reason"),
+  submittedAt: integer("submitted_at", { mode: "timestamp" }),
+  reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
   ratingAvg: real("rating_avg").notNull().default(0),
   ratingCount: integer("rating_count").notNull().default(0),
   createdAt: createdAt(),

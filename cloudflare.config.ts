@@ -17,6 +17,8 @@ export default defineConfig({
       // Migration dosyaları ./drizzle altında (drizzle-kit generate ile üretilir).
       DB: bindings.d1({ name: "talep-db", id: D1_DATABASE_ID }),
       // E-posta gönderimi (Cloudflare Email Service). Gönderen adresi birtalep.com alan adından.
+      // Firma belgeleri, logolar ve fotoğraflar (R2).
+      FILES: bindings.r2({ name: "talep-dosyalar" }),
       EMAIL: bindings.sendEmail({ allowedSenderAddresses: ["bildirim@birtalep.com"] }),
     },
   },
