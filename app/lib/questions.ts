@@ -52,7 +52,30 @@ const BY_SECTOR: Record<string, Question[]> = {
   "ev-hizmetleri-ve-tamir": [
     { id: "mekan", label: "Nerede?", type: "single", options: ["Daire", "Müstakil ev", "İş yeri"], required: true },
   ],
+  "tamir-ve-teknik-servis": [
+    { id: "kim", label: "Cihaz nerede kullanılıyor?", type: "single", options: ["Evde", "Restoran / kafe / otel", "Fabrika / atölye", "Ofis / mağaza", "Diğer"], required: true },
+    { id: "nerede", label: "Tamir nerede yapılsın?", type: "single", options: ["Yerinde (servis gelsin)", "Cihazı servise götürebilirim", "Fark etmez"], required: true },
+    { id: "garanti", label: "Cihaz garantili mi?", type: "single", options: ["Garantisi bitti", "Hâlâ garantili", "Bilmiyorum"], required: true },
+    { id: "adet", label: "Kaç cihaz?", type: "number", unit: "adet" },
+  ],
+  "gida-toptanciligi-ve-tedarik": [
+    { id: "isletme", label: "İşletmenin türü ne?", type: "single", options: ["Restoran / lokanta", "Kafe / pastane", "Otel", "Market / bakkal", "Catering / yemek şirketi", "Fırın", "Diğer"], required: true },
+    { id: "siklik", label: "Ne sıklıkla alım yapacaksın?", type: "single", options: ["Tek seferlik", "Her gün", "Haftada bir-iki", "Ayda bir"], required: true },
+    { id: "teslimat", label: "Teslimat nasıl olsun?", type: "single", options: ["Adresime teslim edilsin", "Depodan kendim alırım", "Fark etmez"], required: true },
+    { id: "fatura", label: "Fatura türü", type: "single", options: ["Kurumsal fatura (şirket)", "Şahıs faturası"], required: true },
+  ],
 };
+
+/** Sihirbazdaki genel adımların başlıkları; bazı sektörlerde farklı sorulur. */
+export function wizardLabels(sectorSlug: string) {
+  if (sectorSlug === "gida-toptanciligi-ve-tedarik") {
+    return { when: "İlk teslimat ne zaman lazım?", place: "Teslimat hangi ile ve ilçeye?", description: "Hangi ürünlerden ne kadar istiyorsun?", example: "Örnek: Haftada 40 kg beyaz peynir, 20 kg kaşar ve 300 yumurta. Soğuk zincirle teslim olsun." };
+  }
+  if (sectorSlug === "tamir-ve-teknik-servis") {
+    return { when: "Ne zaman yapılsın?", place: "Cihaz nerede?", description: "Cihazı ve arızayı anlat", example: "Örnek: 6 gözlü endüstriyel ocağın iki gözü yanmıyor, gaz geliyor ama ateş almıyor. Marka ve modeli şu." };
+  }
+  return null;
+}
 
 const BY_SERVICE: Record<string, Question[]> = {
   "boya-badana": [

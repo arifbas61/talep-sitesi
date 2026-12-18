@@ -20,7 +20,7 @@ import {
 import { sendVerifyEmail } from "~/lib/email.server";
 import { uploadFile } from "~/lib/files.server";
 import { normalizeTr } from "~/lib/catalog";
-import { descriptionProblem, questionsFor, WHEN_OPTIONS, type Question } from "~/lib/questions";
+import { descriptionProblem, questionsFor, wizardLabels, WHEN_OPTIONS, type Question } from "~/lib/questions";
 import { Alert } from "~/components/Form";
 
 const MAX_PHOTOS = 5;
@@ -256,6 +256,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
   const busy = nav.state === "submitting";
   const [actionErrors, setActionErrors] = useState<Errors>({});
   const storeKey = `talep:${service.slug}`;
+  const L = wizardLabels(sector.slug);
 
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [when, setWhen] = useState("");
@@ -304,7 +305,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
     })),
     {
       key: "when",
-      title: "Ne zaman yapılsın?",
+      title: L?.when ?? "Ne zaman yapılsın?",
       problem: () => (!when ? "Bir seçenek seç." : when === "Belirli bir tarihte" && !date ? "Tarih seç." : null),
       body: (
         <div className="space-y-2.5">
@@ -319,7 +320,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
     },
     {
       key: "city",
-      title: "İş nerede yapılacak?",
+      title: L?.place ?? "İş nerede yapılacak?",
       problem: () => (!cityId ? "İl seç." : null),
       body: (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -342,7 +343,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
     },
     {
       key: "description",
-      title: "İşini birkaç cümleyle anlat",
+      title: L?.description ?? "İşini birkaç cümleyle anlat",
       problem: () => descriptionProblem(description),
       body: (
         <div>
@@ -351,7 +352,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
             onChange={(e) => setDescription(e.target.value)}
             rows={6}
             maxLength={3000}
-            placeholder={`Örnek: ${service.name} için teklif almak istiyorum. Ölçüler, mevcut durum, özel istekler…`}
+            placeholder={L?.example ?? `Örnek: ${service.name} için teklif almak istiyorum. Ölçüler, mevcut durum, özel istekler…`}
             className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
           />
           <p className="mt-1 text-right text-xs text-slate-400">{description.trim().length} / 3000</p>
