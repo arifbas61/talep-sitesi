@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE } from "~/config";
 
 export function LogoMark({ size = 36, dark = false }: { size?: number; dark?: boolean }) {
@@ -73,24 +73,7 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
         </button>
       </div>
-      {sectors.length > 0 && (
-        <nav aria-label="Sektörler" className="hidden border-t border-slate-100 md:block">
-          <ul className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 text-sm">
-            {sectors.map((s) => (
-              <li key={s.slug} className="shrink-0">
-                <NavLink
-                  to={`/sektor/${s.slug}`}
-                  className={({ isActive }) =>
-                    `block border-b-2 px-3 py-2.5 font-medium ${isActive ? "border-brand-600 text-brand-700" : "border-transparent text-slate-600 hover:text-slate-900"}`
-                  }
-                >
-                  {s.name}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {sectors.length > 0 && <SectorStrip sectors={sectors} />}
       {open && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           {nav.map((n) => (
@@ -107,5 +90,64 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
         </div>
       )}
     </header>
+  );
+}
+
+/** Masaüstü sektör şeridi: sığmayan sektörler için sağ/sol oklar ve kenar gölgesi. */
+function SectorStrip({ sectors }: { sectors: NavSector[] }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  const location = useLocation();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setEdge({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    const active = el.querySelector<HTMLElement>("a[aria-current=page]");
+    if (active) active.scrollIntoView({ block: "nearest", inline: "center" });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [location.pathname]);
+
+  const move = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * Math.max(240, (ref.current?.clientWidth ?? 600) * 0.6), behavior: "smooth" });
+  const arrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      onClick={() => move(dir)}
+      aria-label={dir === 1 ? "Diğer sektörleri göster" : "Önceki sektörleri göster"}
+      className={`absolute top-0 bottom-0 z-10 flex w-20 items-center ${dir === 1 ? "right-0 justify-end bg-linear-to-l pr-2" : "left-0 justify-start bg-linear-to-r pl-2"} from-cream via-cream/90 to-transparent`}
+    >
+      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-brand-700" aria-hidden>
+        {dir === 1 ? "›" : "‹"}
+      </span>
+    </button>
+  );
+
+  return (
+    <nav aria-label="Sektörler" className="hidden border-t border-slate-100 md:block">
+      <div className="relative mx-auto max-w-6xl">
+        {edge.left && arrow(-1)}
+        <ul ref={ref} className="no-scrollbar flex gap-1 overflow-x-auto scroll-smooth px-4 text-sm">
+          {sectors.map((s) => (
+            <li key={s.slug} className="shrink-0">
+              <NavLink
+                to={`/sektor/${s.slug}`}
+                className={({ isActive }) =>
+                  `block border-b-2 px-3 py-2.5 font-medium ${isActive ? "border-brand-600 text-brand-700" : "border-transparent text-slate-600 hover:text-slate-900"}`
+                }
+              >
+                {s.name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        {edge.right && arrow(1)}
+      </div>
+    </nav>
   );
 }
