@@ -13,12 +13,12 @@ function securityHeaders(h: Headers, dev: boolean) {
   const csp = [
     "default-src 'self'",
     // React Router sayfaya küçük satır içi betikler gömer; dış betik kaynağına izin yok.
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
     "frame-src https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
-    `connect-src 'self' https://challenges.cloudflare.com${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
+    `connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
     "form-action 'self' https://accounts.google.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
