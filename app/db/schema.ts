@@ -325,3 +325,22 @@ export const auditLogs = sqliteTable("audit_logs", {
   detailJson: text("detail_json"),
   createdAt: createdAt(),
 });
+
+/* ---------- Firma davet takibi (yönetici) ---------- */
+
+export const outreachLeads = sqliteTable(
+  "outreach_leads",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    phone: text("phone"),
+    serviceText: text("service_text").notNull(),
+    cityText: text("city_text").notNull(),
+    source: text("source"),
+    status: text("status", { enum: ["new", "contacted", "replied", "registered", "declined"] }).notNull().default("new"),
+    note: text("note"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+  },
+  (t) => [index("outreach_status_idx").on(t.status)],
+);

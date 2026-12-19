@@ -7,6 +7,8 @@ import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { getCompanyExtras } from "~/lib/company.server";
 import { fileUrl } from "~/lib/files.server";
+import { notify } from "~/lib/notify.server";
+import { siteUrl } from "~/lib/email.server";
 import { AdminNav } from "~/components/AdminNav";
 
 export function meta() {
@@ -73,6 +75,19 @@ export async function action({ request }: Route.ActionArgs) {
   if (decision === "approve") {
     await db.update(companies).set({ status: "approved", rejectReason: null, reviewedAt: new Date() }).where(eq(companies.id, id));
     await db.update(companyDocuments).set({ status: "approved" }).where(and(eq(companyDocuments.companyId, id), eq(companyDocuments.status, "pending")));
+    const c = await db.select({ owner: companies.ownerUserId, title: companies.title, slug: companies.slug }).from(companies).where(eq(companies.id, id)).get();
+    if (c) {
+      await notify(
+        c.owner,
+        "company_approved",
+        {
+          title: "Firman onaylandı, hoş geldin!",
+          text: `${c.title} artık "Belgeli firma" rozetiyle yayında. Hizmet verdiğin illerdeki açık taleplere ücretsiz teklif verebilirsin. İyi bir teklifte fiyatı, ne kadar sürede biteceğini ve kısa bir not yaz: ilk 24 saatte verilen teklifler daha çok kabul ediliyor.`,
+          url: "/firma/talepler",
+        },
+        { email: true, origin: siteUrl(request), button: "Açık taleplere bak" },
+      );
+    }
   } else if (decision === "reject") {
     if (reason.length < 5) return data({ error: "Reddetme nedenini yaz; firma bunu görecek.", id }, 400);
     await db.update(companies).set({ status: "rejected", rejectReason: reason, reviewedAt: new Date() }).where(eq(companies.id, id));

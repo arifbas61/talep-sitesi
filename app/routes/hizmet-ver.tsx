@@ -1,12 +1,21 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hizmet-ver";
 import { SITE } from "~/config";
-import { seo } from "~/lib/seo";
+import { faqLd, seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
 
 export function meta() {
   return seo({ title: `Firmanı ekle, ücretsiz teklif ver | ${SITE.name}`, description: "Firmanı birtalep'e ekle, bölgendeki müşteri taleplerini gör ve ücretsiz teklif ver. Belgeli firma rozetiyle güven kazan.", path: "/hizmet-ver" });
 }
+
+const FAQ = [
+  { q: "Firma olarak kayıt ve teklif vermek ücretli mi?", a: "Hayır. Firma kaydı ve tekliflere cevap vermek ücretsiz. İleride isteğe bağlı üyelik paketleri eklenirse bunlar önceden duyurulur ve temel teklif verme ücretsiz kalır." },
+  { q: "Kayıt için hangi belgeler gerekiyor?", a: "Vergi levhası ve vergi numaran gerekiyor. Belgeler yönetim ekibimiz tarafından kontrol edilir ve onaylanan firma profilinde \"Belgeli firma\" rozeti görünür." },
+  { q: "Onay ne kadar sürer?", a: "Profilin eksiksizse genellikle bir iş günü içinde sonuçlanır. Eksik ya da hatalı bilgi varsa nedenini yazıp sana bildiririz." },
+  { q: "Hangi işleri görürüm?", a: "Yalnızca seçtiğin hizmetlerdeki ve hizmet verdiğin illerdeki açık talepleri görürsün. Yeni bir talep açıldığında e-posta ile haber alırsın." },
+  { q: "Müşterinin telefonunu ne zaman görürüm?", a: "Müşteri teklifini kabul edince iki taraf birbirinin telefonunu görür. Kabul edilmeden önce teklif ve mesajlarda telefon ya da e-posta paylaşılamaz." },
+  { q: "İyi bir teklif nasıl yazılır?", a: "Fiyatı net yaz, KDV durumunu belirt, işin kaç günde biteceğini ve neleri kapsadığını kısaca anlat. İlk 24 saatte verilen açık teklifler daha çok kabul ediliyor." },
+];
 
 export async function loader() {
   const sectors = await listSectorsWithServices();
@@ -82,6 +91,18 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
             <Link to="/kayit?tur=firma" className="inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700">Hemen ücretsiz katıl</Link>
           </div>
         </div>
+      </section>
+      <section className="mx-auto max-w-3xl px-4 py-16">
+        <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Sık sorulan sorular</h2>
+        <div className="mt-6 divide-y divide-slate-200 rounded-3xl bg-white ring-1 ring-slate-200/70">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group p-5">
+              <summary className="cursor-pointer list-none font-semibold text-ink">{f.q}</summary>
+              <p className="mt-2 text-slate-600">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(FAQ)) }} />
       </section>
     </>
   );
