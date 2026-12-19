@@ -6,7 +6,7 @@ const requestHandler = createRequestHandler(
 );
 
 /** Kişisel ve işlem sayfaları: arama motorları dizine eklemesin. */
-const PRIVATE = /^\/(hesabim|taleplerim|mesaj|bildirimler|yonetim|firma\/talepler|dosya|giris|kayit|cikis|dogrula|sifre-yenile|sifremi-unuttum|talep-olustur)(\/|$)/;
+const PRIVATE = /^\/(hesabim|taleplerim|mesaj|bildirimler|yonetim|firma\/talepler|dosya|giris|kayit|cikis|dogrula|sifre-yenile|sifremi-unuttum|talep-olustur|geri-bildirim)(\/|$)/;
 
 /** Tarayıcıya gönderilen güvenlik başlıkları (tıklama tuzağı, içerik enjeksiyonu, bilgi sızıntısı önlemleri). */
 function securityHeaders(h: Headers, dev: boolean) {

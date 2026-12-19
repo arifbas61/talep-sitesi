@@ -7,6 +7,7 @@ const LINKS = [
   { to: "/yonetim/kullanicilar", t: "Kullanıcılar" },
   { to: "/yonetim/yorumlar", t: "Değerlendirmeler" },
   { to: "/yonetim/davetler", t: "Firma davetleri" },
+  { to: "/yonetim/geri-bildirim", t: "Test geri bildirimleri" },
 ];
 
 export function AdminNav({ title }: { title: string }) {

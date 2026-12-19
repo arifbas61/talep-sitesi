@@ -344,3 +344,22 @@ export const outreachLeads = sqliteTable(
   },
   (t) => [index("outreach_status_idx").on(t.status)],
 );
+
+/* ---------- Kullanıcı testi geri bildirimleri ---------- */
+
+export const testFeedback = sqliteTable("test_feedback", {
+  id: id(),
+  role: text("role", { enum: ["customer", "company"] }).notNull(),
+  nickname: text("nickname"),
+  ease: integer("ease").notNull(),
+  hardest: text("hardest"),
+  unclear: text("unclear"),
+  wouldUse: text("would_use", { enum: ["yes", "maybe", "no"] }).notNull(),
+  wouldUseWhy: text("would_use_why"),
+  trust: text("trust"),
+  missing: text("missing"),
+  payRange: text("pay_range"),
+  nps: integer("nps").notNull(),
+  device: text("device"),
+  createdAt: createdAt(),
+});
