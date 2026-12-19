@@ -1,5 +1,5 @@
-import { Link, NavLink } from "react-router";
-import { useState } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+import { useEffect, useState } from "react";
 import { SITE } from "~/config";
 
 export function LogoMark({ size = 36, dark = false }: { size?: number; dark?: boolean }) {
@@ -51,6 +51,9 @@ function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
 
 export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; user?: HeaderUser }) {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+  // Sayfa değişince mobil menüyü kapat.
+  useEffect(() => setOpen(false), [location.pathname, location.search]);
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -98,8 +101,8 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
             <Link key={s.slug} to={`/sektor/${s.slug}`} onClick={() => setOpen(false)} className="block py-1.5 text-slate-700">{s.icon} {s.name}</Link>
           ))}
           <div className="mt-3 flex gap-3">
-            <Link to={user ? "/hesabim" : "/giris"} onClick={() => setOpen(false)} className="flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
-            <Link to="/talep-olustur" className="flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
+            <Link to={user ? "/hesabim" : "/giris"} onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
+            <Link to="/talep-olustur" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
           </div>
         </div>
       )}
