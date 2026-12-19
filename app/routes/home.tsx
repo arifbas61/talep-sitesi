@@ -7,6 +7,8 @@ import { POPULAR_CITY_SLUGS, POPULAR_SERVICE_SLUGS } from "~/lib/catalog";
 import { ServiceCard } from "~/components/ServiceCard";
 import { ServiceSearch } from "~/components/ServiceSearch";
 import { SectorCard } from "~/components/SectorCard";
+import { RecentRequestList } from "~/components/RecentRequests";
+import { listRecentRequests } from "~/lib/recent-requests.server";
 
 export function meta({}: Route.MetaArgs) {
   return seo({
@@ -18,8 +20,8 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [sectors, cities] = await Promise.all([listSectorsWithServices(), listCities()]);
-  return { sectors, cities };
+  const [sectors, cities, recent] = await Promise.all([listSectorsWithServices(), listCities(), listRecentRequests(8)]);
+  return { sectors, cities, recent };
 }
 
 
@@ -45,7 +47,7 @@ const companyPerks = [
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { sectors, cities } = loaderData;
+  const { sectors, cities, recent } = loaderData;
   const allServices = sectors.flatMap((s) => s.services.map((v) => ({ ...v, icon: s.icon, sectorName: s.name })));
   const popularServices = POPULAR_SERVICE_SLUGS.map((slug) => allServices.find((s) => s.slug === slug)).filter((s) => s !== undefined);
   const popularCities = POPULAR_CITY_SLUGS.map((slug) => cities.find((c) => c.slug === slug)).filter((c) => c !== undefined);
@@ -97,6 +99,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           {popularServices.map((s) => <ServiceCard key={s.slug} name={s.name} slug={s.slug} icon={s.icon} sectorName={s.sectorName} />)}
         </div>
       </section>
+
+      {recent.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-20">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Son talepler</h2>
+              <p className="mt-2 text-ink/60">Şu an birtalep'te açılan işler. Kişisel bilgiler gizli, detayları onaylı firmalar görür.</p>
+            </div>
+            <Link to="/son-talepler" className="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700">Tümünü gör →</Link>
+          </div>
+          <div className="mt-8"><RecentRequestList items={recent} /></div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-6xl px-4 pt-20">
         <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Neden {SITE.name}?</h2>

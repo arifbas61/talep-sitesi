@@ -14,6 +14,7 @@ export default [
     route("il/:il/:hizmet", "routes/il-hizmet.tsx"),
     route("hizmet-ver", "routes/hizmet-ver.tsx"),
     route("geri-bildirim", "routes/geri-bildirim.tsx"),
+    route("son-talepler", "routes/son-talepler.tsx"),
     route("nasil-calisir", "routes/nasil-calisir.tsx"),
     route("kayit", "routes/kayit.tsx"),
     route("giris", "routes/giris.tsx"),
