@@ -27,12 +27,12 @@ export async function loader() {
 
 const customerSteps = [
   { n: "1", t: "İşini yaz", d: "Hizmeti seç, birkaç kısa soruyu cevapla. İki dakika sürmez." },
-  { n: "2", t: "Teklifler gelsin", d: "Bölgendeki belgeli firmalar fiyatını, süresini ve notunu yazıp gönderir." },
+  { n: "2", t: "Teklifler gelsin", d: "Bölgendeki onaylı firma ve ustalar fiyatını, süresini ve notunu yazıp gönderir." },
   { n: "3", t: "Gönlüne göreni seç", d: "Fiyata, yorumlara bak, sorularını mesajla sor. Beğendiğini seç, işin başlasın." },
 ];
 
 const promises = [
-  { icon: "🪪", t: "Sadece belgeli firmalar", d: "Her firmanın vergi levhasını tek tek kontrol ediyoruz. Belgesi olmayan teklif veremez." },
+  { icon: "🪪", t: "Sadece onaylı hizmet verenler", d: "Firmaların vergi levhasını kontrol ediyor, bireysel ustaları telefonla arayıp doğruluyoruz. Onaysız kimse teklif veremez." },
   { icon: "🔍", t: "Açık fiyat geçmişi", d: "Bu iş senin ilinde geçen ay kaça yapıldı? Kabul edilmiş gerçek tekliflerden gösteriyoruz." },
   { icon: "⏱️", t: "Hızlı teklif sözü", d: "Hedefimiz 24 saatte en az 3 teklif. Gelmezse haber veriyor, talebini yakın illere de açıyoruz." },
   { icon: "🤝", t: "Firmaya teklif vermek ücretsiz", d: "Usta teklif başına para ödemez, fiyatına yansıtmaz. Sen daha uygun teklif alırsın." },
@@ -42,7 +42,7 @@ const promises = [
 
 const companyPerks = [
   { t: "Teklif vermek ücretsiz", d: "İşe uygun her talebe, teklif başına ücret ödemeden fiyat ver." },
-  { t: "Belgeli firma rozeti", d: "Belgelerin kontrol edilir, profilinde güven veren rozet görünür." },
+  { t: "Firma ya da bireysel", d: "Vergi levhan varsa firma olarak, yoksa kendi adınla usta olarak katıl. Onaylanınca rozetin görünür." },
   { t: "Gerçek yorumlarla büyü", d: "Biten işlerden gelen puanlar seni listelerde öne çıkarır." },
 ];
 
@@ -78,7 +78,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <p className="text-xs font-bold uppercase tracking-wider text-ink/40">Talebin</p>
               <p className="mt-1 font-bold text-ink">3+1 daire boya badana, Kadıköy</p>
               <div className="mt-4 space-y-3">
-                {[["Usta firma A", "Belgeli · 2 gün"], ["Usta firma B", "Belgeli · 3 gün"], ["Usta firma C", "Belgeli · 1 gün"]].map(([n, m], i) => (
+                {[["Usta firma A", "Belgeli · 2 gün"], ["Bireysel usta B", "Onaylı · 3 gün"], ["Usta firma C", "Belgeli · 1 gün"]].map(([n, m], i) => (
                   <div key={n} className={`flex items-center justify-between rounded-2xl px-4 py-3 ${i === 2 ? "bg-brand-50 ring-2 ring-brand-500" : "bg-cream"}`}>
                     <div><p className="text-sm font-bold text-ink">{n}</p><p className="text-xs text-ink/50">{m}</p></div>
                     <span className="text-sm font-bold text-brand-700">Teklif geldi</span>

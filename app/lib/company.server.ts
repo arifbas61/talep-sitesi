@@ -60,11 +60,18 @@ export async function getCompanyExtras(companyId: string) {
   return { serviceIds: svc.map((s) => s.id), cityIds: reg.map((r) => r.id), documents: docs };
 }
 
+/** D1 bir sorguda en fazla 100 değer kabul eder: toplu eklemeleri parçalara böl. */
+function chunks<T>(arr: T[], n: number) {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+}
+
 export async function setCompanyServices(companyId: string, ids: number[]) {
   const db = getDb();
   const valid = ids.length ? await db.select({ id: services.id }).from(services).where(inArray(services.id, ids)) : [];
   await db.delete(companyServices).where(eq(companyServices.companyId, companyId));
-  if (valid.length) await db.insert(companyServices).values(valid.map((v) => ({ companyId, serviceId: v.id })));
+  for (const part of chunks(valid, 40)) await db.insert(companyServices).values(part.map((v) => ({ companyId, serviceId: v.id })));
   return valid.length;
 }
 
@@ -72,17 +79,18 @@ export async function setCompanyRegions(companyId: string, ids: number[]) {
   const db = getDb();
   const valid = ids.length ? await db.select({ id: cities.id }).from(cities).where(inArray(cities.id, ids)) : [];
   await db.delete(companyRegions).where(eq(companyRegions.companyId, companyId));
-  if (valid.length) await db.insert(companyRegions).values(valid.map((v) => ({ companyId, cityId: v.id })));
+  for (const part of chunks(valid, 40)) await db.insert(companyRegions).values(part.map((v) => ({ companyId, cityId: v.id })));
   return valid.length;
 }
 
 /** Onaya göndermeden önce eksikleri listeler. */
-export function missingSteps(c: { title: string; taxNo: string; phone: string | null; cityId: number | null }, x: { serviceIds: number[]; cityIds: number[]; documents: { type: string }[] }) {
+export function missingSteps(c: { title: string; taxNo: string; phone: string | null; cityId: number | null; kind?: string }, x: { serviceIds: number[]; cityIds: number[]; documents: { type: string }[] }) {
   const out: string[] = [];
-  if (!c.title || !c.taxNo || !c.phone || !c.cityId) out.push("Firma bilgileri");
+  const biz = c.kind !== "individual";
+  if (!c.title || (biz && !c.taxNo) || !c.phone || !c.cityId) out.push("Firma bilgileri");
   if (!x.serviceIds.length) out.push("Hizmet alanları");
   if (!x.cityIds.length) out.push("Hizmet verilen iller");
-  if (!x.documents.some((d) => d.type === "tax_certificate")) out.push("Vergi levhası");
+  if (biz && !x.documents.some((d) => d.type === "tax_certificate")) out.push("Vergi levhası");
   return out;
 }
 

@@ -77,7 +77,7 @@ export async function action({ request }: Route.ActionArgs) {
   return { ok: true };
 }
 
-const MESSAGE = `Merhaba, ${SITE.name}.com'dan yazıyorum. İnsanlar yapmak istedikleri işi yazıyor, belgeli firmalar teklif veriyor. Firmanız için kayıt ve teklif vermek ücretsiz. İsterseniz kaydınızı birlikte açalım: https://${SITE.domain}/hizmet-ver`;
+const MESSAGE = `Merhaba, ${SITE.name}.com'dan yazıyorum. İnsanlar yapmak istedikleri işi yazıyor, onaylı firma ve ustalar teklif veriyor. Firma ya da bireysel usta olarak kayıt ve teklif vermek ücretsiz. İsterseniz kaydınızı birlikte açalım: https://${SITE.domain}/hizmet-ver`;
 
 export default function YonetimDavetler({ loaderData: d, actionData }: Route.ComponentProps) {
   const nav = useNavigation();

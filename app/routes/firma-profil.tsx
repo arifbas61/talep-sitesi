@@ -62,9 +62,11 @@ export async function action({ request }: Route.ActionArgs) {
   const fail = (r: Omit<Result, "intent">, status = 400) => data<Result>({ intent, ...r }, status);
 
   if (intent === "bilgiler") {
+    const kind: "business" | "individual" = form.get("kind") === "individual" ? "individual" : "business";
+    const biz = kind === "business";
     const title = String(form.get("title") ?? "").trim().replace(/\s+/g, " ");
-    const taxNo = String(form.get("taxNo") ?? "").replace(/\D/g, "");
-    const taxOffice = String(form.get("taxOffice") ?? "").trim();
+    const taxNo = biz ? String(form.get("taxNo") ?? "").replace(/\D/g, "") : "";
+    const taxOffice = biz ? String(form.get("taxOffice") ?? "").trim() : "";
     const phone = String(form.get("phone") ?? "").replace(/[^\d+]/g, "");
     const website = String(form.get("website") ?? "").trim();
     const cityId = Number(form.get("cityId")) || null;
@@ -73,9 +75,9 @@ export async function action({ request }: Route.ActionArgs) {
     const about = String(form.get("about") ?? "").trim();
 
     const errors: Record<string, string> = {};
-    if (title.length < 3 || title.length > 120) errors.title = "Firma unvanını yaz (3-120 karakter).";
-    if (!(isValidVkn(taxNo) || isValidTckn(taxNo))) errors.taxNo = "Geçerli bir vergi numarası (10 hane) ya da şahıs firması için T.C. kimlik numarası (11 hane) yaz.";
-    if (taxOffice.length < 2) errors.taxOffice = "Vergi dairesini yaz.";
+    if (title.length < 3 || title.length > 120) errors.title = biz ? "Firma unvanını yaz (3-120 karakter)." : "Profilinde görünecek adını yaz (3-120 karakter).";
+    if (biz && !(isValidVkn(taxNo) || isValidTckn(taxNo))) errors.taxNo = "Geçerli bir vergi numarası (10 hane) ya da şahıs firması için T.C. kimlik numarası (11 hane) yaz.";
+    if (biz && taxOffice.length < 2) errors.taxOffice = "Vergi dairesini yaz.";
     if (!/^(\+90|0)?[2-5]\d{9}$/.test(phone)) errors.phone = "Telefonu 0XXX XXX XX XX biçiminde yaz.";
     if (website && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(website)) errors.website = "Web adresi https:// ile başlamalı.";
     if (!cityId) errors.cityId = "Firmanın bulunduğu ili seç.";
@@ -83,21 +85,21 @@ export async function action({ request }: Route.ActionArgs) {
     if (about.length > 1500) errors.about = "Tanıtım yazısı en fazla 1500 karakter olabilir.";
     if (Object.keys(errors).length) return fail({ errors, error: "Lütfen işaretli alanları düzelt." });
 
-    const dup = await db.select({ id: companies.id }).from(companies).where(eq(companies.taxNo, taxNo)).limit(1);
+    const dup = biz ? await db.select({ id: companies.id }).from(companies).where(eq(companies.taxNo, taxNo)).limit(1) : [];
     if (dup.length && dup[0].id !== company?.id) return fail({ errors: { taxNo: "Bu vergi numarasıyla kayıtlı başka bir firma var. Destek ekibimize yaz." } });
 
-    const values = { title, taxNo, taxOffice, phone, website: website || null, cityId, address: address || null, foundedYear, about: about || null };
+    const values = { kind, title, taxNo, taxOffice, phone, website: website || null, cityId, address: address || null, foundedYear, about: about || null };
     if (!company) {
       await db.insert(companies).values({ id: crypto.randomUUID(), ownerUserId: user.id, slug: await uniqueCompanySlug(title), status: "draft", ...values });
     } else {
       if (!editable) return fail({ error: "Profilin incelemedeyken değişiklik yapılamaz." });
       const slug = company.title === title ? company.slug : await uniqueCompanySlug(title, company.id);
       // Onaylı firma vergi bilgisini değiştirirse yeniden onaya düşer.
-      const reReview = company.status === "approved" && (company.taxNo !== taxNo || company.title !== title);
+      const reReview = company.status === "approved" && (company.taxNo !== taxNo || company.title !== title || company.kind !== kind);
       await db.update(companies).set({ ...values, slug, ...(reReview ? { status: "pending" as const, submittedAt: new Date() } : {}) }).where(eq(companies.id, company.id));
       if (reReview) return { intent, ok: "Unvan ya da vergi bilgisi değiştiği için profilin yeniden incelemeye alındı." };
     }
-    return { intent, ok: "Firma bilgilerin kaydedildi." };
+    return { intent, ok: biz ? "Firma bilgilerin kaydedildi." : "Bilgilerin kaydedildi." };
   }
 
   if (!company) return fail({ error: "Önce firma bilgilerini kaydet." });
@@ -127,7 +129,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   if (intent === "belge") {
-    const type = form.get("type") === "activity_certificate" ? "activity_certificate" : "tax_certificate";
+    const type = form.get("type") === "activity_certificate" ? "activity_certificate" : form.get("type") === "other" ? "other" : "tax_certificate";
     const up = await uploadFile(form.get("file"), `private/belge/${company.id}/`);
     if (!up.ok) return fail({ error: up.error });
     const old = await db.select().from(companyDocuments).where(and(eq(companyDocuments.companyId, company.id), eq(companyDocuments.type, type)));
@@ -152,7 +154,7 @@ const STATUS: Record<string, { t: string; d: string; cls: string }> = {
   none: { t: "Profilini oluştur", d: "Aşağıdaki bölümleri doldur, ardından onaya gönder.", cls: "bg-slate-100 text-slate-700" },
   draft: { t: "Taslak", d: "Eksikleri tamamla ve onaya gönder.", cls: "bg-slate-100 text-slate-700" },
   pending: { t: "İncelemede", d: "Bilgilerini ve belgeni kontrol ediyoruz. Sonucu e-postayla bildireceğiz.", cls: "bg-accent-500/20 text-ink" },
-  approved: { t: "Onaylandı ✓", d: "Belgeli firma rozetin aktif. Hizmet verdiğin alanlardaki taleplere teklif verebilirsin.", cls: "bg-emerald-100 text-emerald-800" },
+  approved: { t: "Onaylandı ✓", d: "Onay rozetin aktif. Hizmet verdiğin alanlardaki taleplere teklif verebilirsin.", cls: "bg-emerald-100 text-emerald-800" },
   rejected: { t: "Düzeltme gerekiyor", d: "Aşağıdaki nedeni düzeltip yeniden onaya gönder.", cls: "bg-red-100 text-red-700" },
   suspended: { t: "Askıya alındı", d: "Hesabınla ilgili bir sorun var. Destek ekibimize yaz.", cls: "bg-red-100 text-red-700" },
 };
@@ -163,6 +165,10 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
   const errs = (r?.intent === "bilgiler" && r.errors) || {};
   const st = STATUS[company?.status ?? "none"];
   const locked = company?.status === "pending" || company?.status === "suspended";
+  const [kind, setKind] = useState<"business" | "individual">(company?.kind ?? "business");
+  const biz = kind === "business";
+  const steps = biz ? ["Firma bilgileri", "Hizmet alanları", "Hizmet verilen iller", "Vergi levhası"] : ["Firma bilgileri", "Hizmet alanları", "Hizmet verilen iller"];
+  const stepLabel = (s: string) => (!biz && s === "Firma bilgileri" ? "Bilgilerin" : s);
   const msg = (intent: string) => (r?.intent === intent ? r.error ? <Alert>{r.error}</Alert> : r.ok ? <Alert kind="success">{r.ok}</Alert> : null : null);
 
   const hintId = useMemo(() => sectors.flatMap((s) => s.services).find((v) => v.slug === loaderData.hint)?.id, [sectors, loaderData.hint]);
@@ -175,7 +181,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
     return n;
   };
   const nq = normalizeTr(q);
-  const taxDoc = documents.find((d) => d.type === "tax_certificate");
+  const taxDoc = documents.find((d) => d.type === (biz ? "tax_certificate" : "other"));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
@@ -197,13 +203,13 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
         </div>
         {!locked && company?.status !== "approved" && (
           <div className="mt-5 border-t border-slate-100 pt-5">
-            <ol className="grid gap-2 text-sm sm:grid-cols-4">
-              {["Firma bilgileri", "Hizmet alanları", "Hizmet verilen iller", "Vergi levhası"].map((s, i) => {
+            <ol className={`grid gap-2 text-sm ${steps.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+              {steps.map((s, i) => {
                 const done = !missing.includes(s);
                 return (
                   <li key={s} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${done ? "bg-emerald-50 text-emerald-800" : "bg-slate-50 text-slate-500"}`}>
                     <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${done ? "bg-emerald-600 text-white" : "bg-slate-200"}`}>{done ? "✓" : i + 1}</span>
-                    {s}
+                    {stepLabel(s)}
                   </li>
                 );
               })}
@@ -223,15 +229,31 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
       <fieldset disabled={locked} className="contents">
         {/* 1. Firma bilgileri */}
         <section className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">
-          <h2 className="text-lg font-bold text-ink">1. Firma bilgileri</h2>
+          <h2 className="text-lg font-bold text-ink">1. {biz ? "Firma bilgileri" : "Bilgilerin"}</h2>
           <Form method="post" className="mt-5 grid gap-4 md:grid-cols-2">
             <input type="hidden" name="intent" value="bilgiler" />
             <div className="md:col-span-2">{msg("bilgiler")}</div>
+            <fieldset className="md:col-span-2">
+              <legend className="mb-2 text-sm font-semibold text-slate-700">Nasıl hizmet veriyorsun?</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {([
+                  ["business", "🏢 Firma olarak", "Vergi levham var (şahıs ya da şirket)."],
+                  ["individual", "🧑‍🔧 Bireysel olarak", "Usta, öğretmen, temizlikçi gibi kendi adıma çalışıyorum. Vergi levhası gerekmez."],
+                ] as const).map(([v, t, d]) => (
+                  <label key={v} className={`cursor-pointer rounded-2xl border-2 p-3.5 transition ${kind === v ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-300"}`}>
+                    <input type="radio" name="kind" value={v} checked={kind === v} onChange={() => setKind(v)} className="sr-only" />
+                    <span className="block text-sm font-bold text-ink">{t}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-slate-500">{d}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div className="md:col-span-2">
-              <Field label="Firma unvanı" name="title" defaultValue={company?.title} error={errs.title} hint="Vergi levhasındaki unvan. Şahıs firmasıysan adın soyadın." required />
+              <Field key={kind} label={biz ? "Firma unvanı" : "Profilinde görünecek ad"} name="title" defaultValue={company?.title} error={errs.title} hint={biz ? "Vergi levhasındaki unvan. Şahıs firmasıysan adın soyadın." : "Örneğin \"Ahmet Usta\" ya da adın soyadın."} required />
             </div>
-            <Field label="Vergi no / T.C. kimlik no" name="taxNo" inputMode="numeric" defaultValue={company?.taxNo} error={errs.taxNo} required />
-            <Field label="Vergi dairesi" name="taxOffice" defaultValue={company?.taxOffice} error={errs.taxOffice} required />
+            {biz && <Field label="Vergi no / T.C. kimlik no" name="taxNo" inputMode="numeric" defaultValue={company?.taxNo} error={errs.taxNo} required />}
+            {biz && <Field label="Vergi dairesi" name="taxOffice" defaultValue={company?.taxOffice} error={errs.taxOffice} required />}
+            {!biz && <p className="rounded-xl bg-accent-500/15 px-4 py-3 text-sm text-ink md:col-span-2">Onaydan önce ekibimiz seni bu telefondan arayıp kısaca doğrulayacak. Profilinde "Onaylı usta" rozeti görünür.</p>}
             <Field label="Telefon" name="phone" type="tel" inputMode="tel" defaultValue={company?.phone ?? ""} placeholder="0XXX XXX XX XX" error={errs.phone} required />
             <Field label="Web sitesi (isteğe bağlı)" name="website" type="url" defaultValue={company?.website ?? ""} placeholder="https://" error={errs.website} />
             <div>
@@ -321,8 +343,8 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
         {/* 4. Belgeler ve logo */}
         <section className={`mt-6 grid gap-6 md:grid-cols-2 ${!company ? "opacity-50" : ""}`}>
           <div className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">
-            <h2 className="text-lg font-bold text-ink">4. Vergi levhası</h2>
-            <p className="mt-1 text-sm text-slate-500">PDF ya da fotoğraf, en fazla 5 MB. Yalnızca ekibimiz görür.</p>
+            <h2 className="text-lg font-bold text-ink">{biz ? "4. Vergi levhası" : "Ustalık belgesi ya da sertifika (isteğe bağlı)"}</h2>
+            <p className="mt-1 text-sm text-slate-500">{biz ? "PDF ya da fotoğraf, en fazla 5 MB. Yalnızca ekibimiz görür." : "Varsa ustalık belgesi, kurs sertifikası ya da diploma. Onayı hızlandırır, yalnızca ekibimiz görür."}</p>
             {taxDoc && (
               <p className="mt-3 text-sm">
                 <a href={taxDoc.url ?? "#"} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 hover:underline">Yüklenen belgeyi gör</a>
@@ -331,7 +353,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
             )}
             <Form method="post" encType="multipart/form-data" className="mt-4 space-y-3">
               <input type="hidden" name="intent" value="belge" />
-              <input type="hidden" name="type" value="tax_certificate" />
+              <input type="hidden" name="type" value={biz ? "tax_certificate" : "other"} />
               {msg("belge")}
               <input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp" required className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-700" />
               <SubmitButton pendingText="Yükleniyor…">{taxDoc ? "Belgeyi değiştir" : "Belgeyi yükle"}</SubmitButton>

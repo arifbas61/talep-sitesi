@@ -140,6 +140,8 @@ export const companies = sqliteTable("companies", {
   ownerUserId: text("owner_user_id").notNull().unique().references(() => users.id),
   title: text("title").notNull(),
   slug: text("slug").notNull().unique(),
+  // business: vergi levhalı firma, individual: bireysel usta (vergi levhası gerekmez)
+  kind: text("kind", { enum: ["business", "individual"] }).notNull().default("business"),
   taxNo: text("tax_no").notNull(),
   taxOffice: text("tax_office").notNull(),
   logoKey: text("logo_key"),
@@ -219,6 +221,10 @@ export const requests = sqliteTable(
     acceptedOfferId: text("accepted_offer_id"),
     viewCount: integer("view_count").notNull().default(0),
     offerCount: integer("offer_count").notNull().default(0),
+    // 24 saatte teklif gelmeyen talep: yöneticiye haber verildiği an ve elle takibin bittiği an
+    staleNotifiedAt: integer("stale_notified_at", { mode: "timestamp" }),
+    followupDoneAt: integer("followup_done_at", { mode: "timestamp" }),
+    followupNote: text("followup_note"),
     createdAt: createdAt(),
   },
   (t) => [

@@ -14,7 +14,7 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
   const rehber = getRehber(data.service.slug);
   const description = rehber
     ? rehber.ozet
-    : `${n} için ücretsiz talep oluştur, bölgendeki belgeli firmalardan fiyat teklifi al ve karşılaştır. Teklif almak ücretsiz.`;
+    : `${n} için ücretsiz talep oluştur, bölgendeki onaylı firma ve ustalardan fiyat teklifi al ve karşılaştır. Teklif almak ücretsiz.`;
   return seo({
     title: `${n} fiyatları ve teklifleri | ${SITE.name}`,
     description,
@@ -32,7 +32,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 const faq = (n: string) => [
   { q: `${n} için teklif almak ücretli mi?`, a: "Hayır. İşini yazmak ve teklif almak tamamen ücretsiz, hiçbir teklifi kabul etmek zorunda değilsin." },
-  { q: "Kaç teklif gelir?", a: "Bölgende bu işi yapan belgeli firma sayısına göre değişir. Hedefimiz 24 saatte en az 3 teklif." },
+  { q: "Kaç teklif gelir?", a: "Bölgende bu işi yapan onaylı firma ve usta sayısına göre değişir. Hedefimiz 24 saatte en az 3 teklif." },
   { q: "Numaram kimlerle paylaşılır?", a: "Telefonun ve e-postan yalnızca seçtiğin firmaya açılır. Diğerleriyle site içinden yazışırsın." },
 ];
 
@@ -48,7 +48,7 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
           <p className="text-sm font-semibold text-brand-600">{sector.icon} {sector.name}</p>
           <h1 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">{service.name} teklifi al</h1>
           <p className="mt-4 text-lg text-slate-600">
-            {service.description ?? `İşini birkaç soruda anlat; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren belgeli firmalar sana teklif göndersin.`}
+            {service.description ?? `İşini birkaç soruda anlat; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren onaylı firma ve ustalar sana teklif göndersin.`}
           </p>
 
           {rehber && <RehberBlok rehber={rehber} hizmet={service.name} slug={service.slug} />}
@@ -88,7 +88,7 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
             <p className="text-lg font-semibold text-slate-900">İşini yaz, teklifler gelsin</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               <li>✓ 2 dakikada biter</li>
-              <li>✓ Sadece belgeli firmalar</li>
+              <li>✓ Sadece onaylı firma ve ustalar</li>
               <li>✓ Zorunluluk yok, sen seç</li>
             </ul>
             <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">İşini yaz</Link>

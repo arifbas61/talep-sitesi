@@ -4,6 +4,7 @@ const LINKS = [
   { to: "/yonetim", t: "Özet", end: true },
   { to: "/yonetim/firmalar", t: "Firmalar" },
   { to: "/yonetim/talepler", t: "Talepler" },
+  { to: "/yonetim/takip", t: "Teklif bekleyenler" },
   { to: "/yonetim/kullanicilar", t: "Kullanıcılar" },
   { to: "/yonetim/yorumlar", t: "Değerlendirmeler" },
   { to: "/yonetim/davetler", t: "Firma davetleri" },

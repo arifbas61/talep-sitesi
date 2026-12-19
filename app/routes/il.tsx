@@ -10,7 +10,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
   if (!d) return seo({ title: `İl bulunamadı | ${SITE.name}`, noindex: true });
   return seo({
     title: `${d.city.name} hizmetleri, ustalar ve firmalar | ${SITE.name}`,
-    description: `${locative(d.city.name)} ihtiyacın olan hizmeti seç, bölgedeki belgeli firmalardan ücretsiz teklif al.`,
+    description: `${locative(d.city.name)} ihtiyacın olan hizmeti seç, bölgedeki onaylı firma ve ustalardan ücretsiz teklif al.`,
     path: `/il/${d.city.slug}`,
   });
 }

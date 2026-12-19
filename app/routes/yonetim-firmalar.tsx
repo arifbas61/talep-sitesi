@@ -47,6 +47,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         id: r.c.id,
         title: r.c.title,
         slug: r.c.slug,
+        kind: r.c.kind,
         taxNo: r.c.taxNo,
         taxOffice: r.c.taxOffice,
         phone: r.c.phone,
@@ -75,14 +76,14 @@ export async function action({ request }: Route.ActionArgs) {
   if (decision === "approve") {
     await db.update(companies).set({ status: "approved", rejectReason: null, reviewedAt: new Date() }).where(eq(companies.id, id));
     await db.update(companyDocuments).set({ status: "approved" }).where(and(eq(companyDocuments.companyId, id), eq(companyDocuments.status, "pending")));
-    const c = await db.select({ owner: companies.ownerUserId, title: companies.title, slug: companies.slug }).from(companies).where(eq(companies.id, id)).get();
+    const c = await db.select({ owner: companies.ownerUserId, title: companies.title, slug: companies.slug, kind: companies.kind }).from(companies).where(eq(companies.id, id)).get();
     if (c) {
       await notify(
         c.owner,
         "company_approved",
         {
-          title: "Firman onaylandı, hoş geldin!",
-          text: `${c.title} artık "Belgeli firma" rozetiyle yayında. Hizmet verdiğin illerdeki açık taleplere ücretsiz teklif verebilirsin. İyi bir teklifte fiyatı, ne kadar sürede biteceğini ve kısa bir not yaz: ilk 24 saatte verilen teklifler daha çok kabul ediliyor.`,
+          title: c.kind === "individual" ? "Profilin onaylandı, hoş geldin!" : "Firman onaylandı, hoş geldin!",
+          text: `${c.title} artık "${c.kind === "individual" ? "Onaylı usta" : "Belgeli firma"}" rozetiyle yayında. Hizmet verdiğin illerdeki açık taleplere ücretsiz teklif verebilirsin. İyi bir teklifte fiyatı, ne kadar sürede biteceğini ve kısa bir not yaz: ilk 24 saatte verilen teklifler daha çok kabul ediliyor.`,
           url: "/firma/talepler",
         },
         { email: true, origin: siteUrl(request), button: "Açık taleplere bak" },
@@ -118,7 +119,9 @@ export default function YonetimFirmalar({ loaderData, actionData }: Route.Compon
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-ink">{c.title}</h2>
-                <p className="mt-1 text-sm text-slate-600">Vergi: <b>{c.taxNo}</b> · {c.taxOffice} · {c.city ?? "il yok"} · {c.phone}</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {c.kind === "individual" ? <><b className="text-amber-700">Bireysel usta</b> · onaylamadan önce telefonla ara</> : <>Vergi: <b>{c.taxNo}</b> · {c.taxOffice}</>} · {c.city ?? "il yok"} · {c.phone}
+                </p>
                 <p className="mt-1 text-sm text-slate-500">
                   Yetkili: {c.owner} ({c.email}) {c.verified ? <span className="text-emerald-700">✓ e-posta doğrulandı</span> : <span className="text-red-600">e-posta doğrulanmadı</span>}
                 </p>

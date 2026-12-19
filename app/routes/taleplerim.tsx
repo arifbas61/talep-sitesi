@@ -37,7 +37,7 @@ export default function Taleplerim({ loaderData }: Route.ComponentProps) {
       {rows.length === 0 ? (
         <div className="mt-8 rounded-3xl bg-white p-10 text-center ring-1 ring-slate-200/70">
           <p className="text-lg font-semibold text-ink">Henüz bir talebin yok.</p>
-          <p className="mt-2 text-slate-500">İşini yaz, bölgendeki belgeli firmalar sana teklif göndersin.</p>
+          <p className="mt-2 text-slate-500">İşini yaz, bölgendeki onaylı firma ve ustalar sana teklif göndersin.</p>
         </div>
       ) : (
         <ul className="mt-8 space-y-3">

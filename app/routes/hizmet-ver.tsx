@@ -5,12 +5,12 @@ import { faqLd, seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
 
 export function meta() {
-  return seo({ title: `Firmanı ekle, ücretsiz teklif ver | ${SITE.name}`, description: "Firmanı birtalep'e ekle, bölgendeki müşteri taleplerini gör ve ücretsiz teklif ver. Belgeli firma rozetiyle güven kazan.", path: "/hizmet-ver" });
+  return seo({ title: `Hizmet ver, ücretsiz teklif ver | ${SITE.name}`, description: "Firma ya da bireysel usta olarak birtalep'e katıl, bölgendeki müşteri taleplerini gör ve ücretsiz teklif ver.", path: "/hizmet-ver" });
 }
 
 const FAQ = [
   { q: "Firma olarak kayıt ve teklif vermek ücretli mi?", a: "Hayır. Firma kaydı ve tekliflere cevap vermek ücretsiz. İleride isteğe bağlı üyelik paketleri eklenirse bunlar önceden duyurulur ve temel teklif verme ücretsiz kalır." },
-  { q: "Kayıt için hangi belgeler gerekiyor?", a: "Vergi levhası ve vergi numaran gerekiyor. Belgeler yönetim ekibimiz tarafından kontrol edilir ve onaylanan firma profilinde \"Belgeli firma\" rozeti görünür." },
+  { q: "Kayıt için hangi belgeler gerekiyor?", a: "Firma olarak katılıyorsan vergi levhası ve vergi numaran gerekiyor, onaylanınca profilinde \"Belgeli firma\" rozeti görünür. Vergi levhan yoksa bireysel usta olarak katılabilirsin: belge zorunlu değil, ekibimiz seni telefonla arayıp doğrular ve profilinde \"Onaylı usta\" rozeti görünür." },
   { q: "Onay ne kadar sürer?", a: "Profilin eksiksizse genellikle bir iş günü içinde sonuçlanır. Eksik ya da hatalı bilgi varsa nedenini yazıp sana bildiririz." },
   { q: "Hangi işleri görürüm?", a: "Yalnızca seçtiğin hizmetlerdeki ve hizmet verdiğin illerdeki açık talepleri görürsün. Yeni bir talep açıldığında e-posta ile haber alırsın." },
   { q: "Müşterinin telefonunu ne zaman görürüm?", a: "Müşteri teklifini kabul edince iki taraf birbirinin telefonunu görür. Kabul edilmeden önce teklif ve mesajlarda telefon ya da e-posta paylaşılamaz." },
@@ -25,7 +25,7 @@ export async function loader() {
 const reasons = [
   { t: "Hazır iş, hazır müşteri", d: "Seçtiğin alanda ve illerde yeni iş açılınca anında haberin olur." },
   { t: "Teklif vermek ücretsiz", d: "Teklif başına ücret yok. İşine uyan her talebe gönül rahatlığıyla fiyat ver." },
-  { t: "Belgeli firma rozeti", d: "Vergi levhan kontrol edilir, profilinde güven veren rozet görünür." },
+  { t: "Firma ya da bireysel", d: "Vergi levhan varsa firma, yoksa kendi adınla usta olarak katıl. Onaylanınca güven veren rozetin görünür." },
   { t: "Yorumlarla öne çık", d: "Biten işlerden gelen gerçek puanlar profilinde birikir, listelerde öne çıkarsın." },
   { t: "Mesajla netleştir", d: "Teklif vermeden önce ya da sonra müşteriyle site içinden yazış." },
   { t: "Cebinden yönet", d: "Talepleri, tekliflerini ve mesajlarını telefondan takip et." },
@@ -34,7 +34,7 @@ const reasons = [
 const steps = [
   { t: "Ücretsiz kaydol", d: "Firma bilgilerini ve vergi numaranı gir." },
   { t: "Hizmet ve bölge seç", d: "Hangi işleri hangi illerde yaptığını işaretle." },
-  { t: "Belgeni yükle", d: "Kontrol ederiz, belgeli rozetin profilinde görünür." },
+  { t: "Onayını al", d: "Firmaysan vergi levhanı yükle, bireyselsen seni telefonla arayalım. Onaylanınca rozetin görünür." },
   { t: "Teklif ver, işi al", d: "Uygun işlere fiyat ve süreyle teklif gönder." },
 ];
 

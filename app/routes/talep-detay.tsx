@@ -1,3 +1,4 @@
+import { providerBadge } from "~/lib/catalog";
 import { useState } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/talep-detay";
@@ -44,7 +45,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     .map((q) => [q.label, Array.isArray(answers[q.id]) ? (answers[q.id] as string[]).join(", ") : `${answers[q.id]}${q.unit ? ` ${q.unit}` : ""}`] as [string, string]);
   const isNew = new URL(request.url).searchParams.get("yeni") === "1";
   const offerRows = await getDb()
-    .select({ o: offers, c: { title: companies.title, slug: companies.slug, logoKey: companies.logoKey, ratingAvg: companies.ratingAvg, ratingCount: companies.ratingCount, phone: companies.phone, foundedYear: companies.foundedYear } })
+    .select({ o: offers, c: { title: companies.title, kind: companies.kind, slug: companies.slug, logoKey: companies.logoKey, ratingAvg: companies.ratingAvg, ratingCount: companies.ratingCount, phone: companies.phone, foundedYear: companies.foundedYear } })
     .from(offers)
     .innerJoin(companies, eq(companies.id, offers.companyId))
     .where(and(eq(offers.requestId, row.r.id), ne(offers.status, "withdrawn")))
@@ -85,7 +86,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       fileUrl: fileUrl(o.fileKey),
       createdAt: o.createdAt.toISOString(),
       validUntil: o.validUntil?.toISOString() ?? null,
-      company: { title: c.title, slug: c.slug, logo: fileUrl(c.logoKey), ratingAvg: c.ratingAvg, ratingCount: c.ratingCount, foundedYear: c.foundedYear, phone: o.status === "accepted" ? c.phone : null },
+      company: { title: c.title, kind: c.kind, slug: c.slug, logo: fileUrl(c.logoKey), ratingAvg: c.ratingAvg, ratingCount: c.ratingCount, foundedYear: c.foundedYear, phone: o.status === "accepted" ? c.phone : null },
     })),
     hasAccepted: Boolean(accepted),
   };
@@ -150,7 +151,7 @@ export default function TalepDetay({ loaderData, actionData }: Route.ComponentPr
           <p className="text-2xl font-extrabold">Talebin alındı 🎉</p>
           <p className="mt-2 text-white/80">
             {r.status === "open"
-              ? "Bölgendeki belgeli firmalara iletiyoruz. Teklifler geldikçe sana e-postayla haber vereceğiz."
+              ? "Bölgendeki onaylı firma ve ustalara iletiyoruz. Teklifler geldikçe sana e-postayla haber vereceğiz."
               : <>Son bir adım kaldı: <b>{email}</b> adresine gönderdiğimiz bağlantıya tıklayıp e-postanı doğrula. Doğruladığın an talebin firmalara açılır.</>}
           </p>
         </div>
@@ -227,7 +228,7 @@ function Offers({ list, requestId, canAccept }: { list: OfferView[]; requestId: 
                 <div>
                   <Link to={`/firma/${o.company.slug}`} target="_blank" className="font-bold text-ink hover:underline">{o.company.title}</Link>
                   <p className="text-xs text-slate-500">
-                    <span className="font-semibold text-emerald-700">✓ Belgeli firma</span>
+                    <span className="font-semibold text-emerald-700">✓ {providerBadge(o.company.kind)}</span>
                     {o.company.ratingCount > 0 && <> · ★ {o.company.ratingAvg.toFixed(1)} ({o.company.ratingCount})</>}
                     {o.company.foundedYear && <> · {o.company.foundedYear}'den beri</>}
                   </p>

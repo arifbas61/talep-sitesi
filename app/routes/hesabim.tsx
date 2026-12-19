@@ -125,7 +125,7 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
             <p className="mt-2 text-white/75">
               {isCompany
                 ? "Firma bilgilerini, hizmet verdiğin alanları ve illeri ekle. Vergi levhanı yükle; onaylanınca taleplere teklif vermeye başlarsın."
-                : "Ne yaptırmak istediğini seç, birkaç soruyu yanıtla. Bölgendeki belgeli firmalar sana teklif göndersin."}
+                : "Ne yaptırmak istediğini seç, birkaç soruyu yanıtla. Bölgendeki onaylı firma ve ustalar sana teklif göndersin."}
             </p>
           </div>
           {isCompany ? (

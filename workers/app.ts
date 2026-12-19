@@ -53,4 +53,8 @@ export default {
     if (PRIVATE.test(url.pathname)) r.headers.set("X-Robots-Tag", "noindex, nofollow");
     return r;
   },
+  async scheduled(_event, env, ctx) {
+    const { runFollowupCheck } = await import("../app/lib/followup.server");
+    ctx.waitUntil(runFollowupCheck(env.SITE_URL ?? "https://birtalep.com").then((n) => console.log("takip kontrolü:", n, "talep")));
+  },
 } satisfies ExportedHandler<Env>;

@@ -11,6 +11,8 @@ export default defineConfig({
     entrypoint: "./workers/app.ts",
     observability: { enabled: true },
     domains: ["birtalep.com", "www.birtalep.com"],
+    // Saatte bir: 24 saattir teklif almamış talepleri yöneticiye bildir.
+    triggers: [{ type: "scheduled", schedule: "17 * * * *" }],
     env: {
       SITE_NAME: bindings.text("birtalep"),
       SITE_URL: bindings.text("https://birtalep.com"),

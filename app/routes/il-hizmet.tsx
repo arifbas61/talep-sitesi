@@ -57,7 +57,7 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>İşin kapsamını (ölçü, adet, malzeme dahil mi) açık yaz; teklifler daha doğru gelir.</li>
               <li>Fiyatın KDV dahil olup olmadığını ve teslim süresini karşılaştır.</li>
-              <li>Firmanın belgeli rozetine ve biten işlerdeki puanlarına bak.</li>
+              <li>Onay rozetine ve biten işlerdeki puanlarına bak.</li>
               <li>Anlaştığın teklifi site üzerinden kabul et; kayıt altında kalsın.</li>
             </ul>
             {getRehber(service.slug) && (
@@ -97,7 +97,7 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
             <p className="text-lg font-semibold text-slate-900">{city.name} için ücretsiz teklif al</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               <li>✓ 2 dakikada biter</li>
-              <li>✓ Sadece belgeli firmalar</li>
+              <li>✓ Sadece onaylı firma ve ustalar</li>
               <li>✓ Zorunluluk yok, sen seç</li>
             </ul>
             <Link to={`/talep-olustur?hizmet=${service.slug}&il=${city.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">Başla</Link>

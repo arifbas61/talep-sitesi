@@ -3,7 +3,7 @@ import { SITE } from "~/config";
 import { seo } from "~/lib/seo";
 
 export function meta() {
-  return seo({ title: `Nasıl çalışır? | ${SITE.name}`, description: "Bir talep yaz, belgeli firmalardan teklifler gelsin, karşılaştır ve seç. birtalep adım adım nasıl çalışır?", path: "/nasil-calisir" });
+  return seo({ title: `Nasıl çalışır? | ${SITE.name}`, description: "Bir talep yaz, onaylı firma ve ustalardan teklifler gelsin, karşılaştır ve seç. birtalep adım adım nasıl çalışır?", path: "/nasil-calisir" });
 }
 
 const customer = [

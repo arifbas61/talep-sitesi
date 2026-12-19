@@ -1,3 +1,4 @@
+import { providerBadge } from "~/lib/catalog";
 import { data, Link } from "react-router";
 import type { Route } from "./+types/firma-detay";
 import { SITE } from "~/config";
@@ -15,6 +16,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     reviews,
     c: {
       title: c.title,
+      kind: c.kind,
       about: c.about,
       website: c.website,
       foundedYear: c.foundedYear,
@@ -33,7 +35,7 @@ export function meta({ loaderData, params }: Route.MetaArgs) {
   if (!loaderData) return seo({ title: `Firma bulunamadı | ${SITE.name}`, noindex: true });
   const { c, city, services } = loaderData;
   const path = `/firma/${params.slug}`;
-  const description = c.about ?? `${c.title}, ${SITE.name} üzerinde belgeli hizmet veren firma.`;
+  const description = c.about ?? `${c.title}, ${SITE.name} üzerinde onaylı hizmet veren.`;
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -65,7 +67,7 @@ export default function FirmaDetay({ loaderData }: Route.ComponentProps) {
         <div className="flex-1">
           <h1 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{c.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">✓ Belgeli firma</span>
+            <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">✓ {providerBadge(c.kind)}</span>
             {city && <span className="text-slate-600">📍 {city}</span>}
             <span className="text-slate-500">· {c.memberSince} yılından beri üye</span>
             {c.ratingCount > 0 && <span className="font-semibold text-ink">★ {c.ratingAvg.toFixed(1)} ({c.ratingCount} değerlendirme)</span>}

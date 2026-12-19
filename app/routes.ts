@@ -34,6 +34,7 @@ export default [
     route("yonetim/yorumlar", "routes/yonetim-yorumlar.tsx"),
     route("yonetim/davetler", "routes/yonetim-davetler.tsx"),
     route("yonetim/geri-bildirim", "routes/yonetim-geri-bildirim.tsx"),
+    route("yonetim/takip", "routes/yonetim-takip.tsx"),
     route("talep-olustur", "routes/talep-olustur.tsx"),
     route("taleplerim", "routes/taleplerim.tsx"),
     route("taleplerim/:id", "routes/talep-detay.tsx"),

@@ -31,3 +31,8 @@ export function normalizeTr(s: string) {
     .toLocaleLowerCase("tr-TR")
     .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
 }
+
+/** Onaylı hizmet verenin rozet yazısı: firma ya da bireysel usta. */
+export function providerBadge(kind: string | null | undefined) {
+  return kind === "individual" ? "Onaylı usta" : "Belgeli firma";
+}
