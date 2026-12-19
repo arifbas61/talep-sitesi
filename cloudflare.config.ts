@@ -16,6 +16,8 @@ export default defineConfig({
       SITE_URL: bindings.text("https://birtalep.com"),
       // Google ile giriş: istemci kimliği herkese açıktır; gizli anahtar (GOOGLE_CLIENT_SECRET) Cloudflare panelinde gizli değişken olarak durur.
       GOOGLE_CLIENT_ID: bindings.text("795899652613-um72fgiekeqptokq5scvg9pqbn0063er.apps.googleusercontent.com"),
+      // Turnstile (bot kontrolü) site anahtarı herkese açıktır; gizli anahtar TURNSTILE_SECRET panelde durur.
+      TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAG31iywaxu0Fiv6y"),
       // Migration dosyaları ./drizzle altında (drizzle-kit generate ile üretilir).
       DB: bindings.d1({ name: "talep-db", id: D1_DATABASE_ID }),
       // E-posta gönderimi (Cloudflare Email Service). Gönderen adresi birtalep.com alan adından.

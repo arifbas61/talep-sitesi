@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Turnstile } from "~/components/Turnstile";
+import { TURNSTILE_ERROR, turnstileOk, turnstileSiteKey } from "~/lib/turnstile.server";
 import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/kayit";
 import { eq } from "drizzle-orm";
@@ -29,7 +31,7 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   if (await getUser(request)) throw redirect("/hesabim");
   const url = new URL(request.url);
-  return { tur: url.searchParams.get("tur") === "firma" ? "company" : "customer", sonra: url.searchParams.get("sonra"), providers: enabledProviders() };
+  return { tur: url.searchParams.get("tur") === "firma" ? "company" : "customer", sonra: url.searchParams.get("sonra"), providers: enabledProviders(), turnstile: turnstileSiteKey() };
 }
 
 type Errors = Partial<Record<"name" | "email" | "password" | "kvkk" | "form", string>>;
@@ -56,6 +58,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (Object.keys(errors).length) return data({ errors, values }, 400);
 
   const ip = request.headers.get("CF-Connecting-IP") ?? "yerel";
+  if (!(await turnstileOk(form, ip))) return data({ errors: { form: TURNSTILE_ERROR } as Errors, values }, 400);
   if (await tooManyAttempts(`kayit:${ip}`, 10, 60)) {
     return data({ errors: { form: "Çok fazla deneme yapıldı. Lütfen bir saat sonra tekrar dene." } as Errors, values }, 429);
   }
@@ -130,6 +133,7 @@ export default function Kayit({ loaderData, actionData }: Route.ComponentProps) 
         <div className="hidden" aria-hidden><label>Web sitesi<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         {loaderData.sonra && <input type="hidden" name="sonra" value={loaderData.sonra} />}
 
+        <Turnstile siteKey={loaderData.turnstile} resetOn={actionData} />
         <div className="space-y-3 text-sm">
           <label className="flex items-start gap-3">
             <input type="checkbox" name="kvkk" className="mt-0.5 h-4 w-4 accent-brand-600" />

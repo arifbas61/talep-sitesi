@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { Turnstile } from "~/components/Turnstile";
+import { TURNSTILE_ERROR, turnstileOk, turnstileSiteKey } from "~/lib/turnstile.server";
 import { data, Form, Link, redirect, useActionData, useNavigation } from "react-router";
 import type { Route } from "./+types/talep-olustur";
 import { asc, eq } from "drizzle-orm";
@@ -61,6 +63,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     cities: cityRows.map((c) => ({ id: c.id, name: c.name, slug: c.slug })),
     districts: distRows.map((d) => [d.id, d.cityId, d.name] as [number, number, string]),
     presetCityId: cityRows.find((c) => c.slug === citySlug)?.id ?? null,
+    turnstile: user ? null : turnstileSiteKey(),
   };
 }
 
@@ -160,6 +163,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (Object.keys(errors).length) return data({ errors }, 400);
 
   const ip = request.headers.get("CF-Connecting-IP") ?? "yerel";
+  if (!user && !(await turnstileOk(form, ip))) return data({ errors: { form: TURNSTILE_ERROR } as Errors }, 400);
   if (await tooManyAttempts(`talep:${ip}`, 10, 60)) return data({ errors: { form: "Çok fazla talep gönderildi. Bir saat sonra tekrar dene." } as Errors }, 429);
   await recordAttempt(`talep:${ip}`);
 
@@ -253,7 +257,7 @@ function ServicePicker({ sectors }: { sectors: { name: string; slug: string; ser
 
 type FormData = Extract<Route.ComponentProps["loaderData"], { mode: "form" }>;
 
-function Wizard({ user, service, sector, questions, cities, districts: dists, presetCityId }: FormData) {
+function Wizard({ user, service, sector, questions, cities, districts: dists, presetCityId, turnstile }: FormData) {
   const nav = useNavigation();
   const busy = nav.state === "submitting";
   const [actionErrors, setActionErrors] = useState<Errors>({});
@@ -445,6 +449,7 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
           <input id="photos" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => setPhotoCount(e.target.files?.length ?? 0)} />
           <div className="hidden" aria-hidden><label>Web sitesi<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           {!user && <GuestFields errors={actionErrors} />}
+          {!user && isLast && <Turnstile siteKey={turnstile} resetOn={actionErrors} />}
           <button type="submit" disabled={busy} className="mt-6 w-full rounded-full bg-accent-500 px-6 py-4 text-lg font-bold text-ink shadow-sm transition hover:brightness-95 disabled:opacity-60">
             {busy ? "Talebin gönderiliyor…" : "Talebimi gönder, teklifler gelsin"}
           </button>
