@@ -4,9 +4,10 @@ import { SITE } from "~/config";
 const FROM = { name: SITE.name, email: "bildirim@birtalep.com" };
 
 function layout(title: string, body: string, button?: { label: string; url: string }) {
-  const btn = button
-    ? `<p style="margin:28px 0"><a href="${button.url}" style="background:#4338ca;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;display:inline-block">${button.label}</a></p>
-       <p style="color:#6b6b85;font-size:13px">Düğme çalışmazsa bu bağlantıyı tarayıcına yapıştır:<br><span style="word-break:break-all">${button.url}</span></p>`
+  const b = button && { label: esc(button.label), url: esc(button.url) };
+  const btn = b
+    ? `<p style="margin:28px 0"><a href="${b.url}" style="background:#4338ca;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;display:inline-block">${b.label}</a></p>
+       <p style="color:#6b6b85;font-size:13px">Düğme çalışmazsa bu bağlantıyı tarayıcına yapıştır:<br><span style="word-break:break-all">${b.url}</span></p>`
     : "";
   return `<!doctype html><html lang="tr"><body style="margin:0;background:#f8f8fc;font-family:Arial,Helvetica,sans-serif;color:#14132b">
   <div style="max-width:520px;margin:0 auto;padding:32px 20px">

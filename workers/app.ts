@@ -8,6 +8,31 @@ const requestHandler = createRequestHandler(
 /** Kişisel ve işlem sayfaları: arama motorları dizine eklemesin. */
 const PRIVATE = /^\/(hesabim|taleplerim|mesaj|bildirimler|yonetim|firma\/talepler|dosya|giris|kayit|cikis|dogrula|sifre-yenile|sifremi-unuttum|talep-olustur)(\/|$)/;
 
+/** Tarayıcıya gönderilen güvenlik başlıkları (tıklama tuzağı, içerik enjeksiyonu, bilgi sızıntısı önlemleri). */
+function securityHeaders(h: Headers, dev: boolean) {
+  const csp = [
+    "default-src 'self'",
+    // React Router sayfaya küçük satır içi betikler gömer; dış betik kaynağına izin yok.
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    `connect-src 'self'${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
+    "form-action 'self' https://accounts.google.com",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    ...(dev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+  if (!h.has("Content-Security-Policy")) h.set("Content-Security-Policy", csp);
+  h.set("X-Frame-Options", "DENY");
+  h.set("X-Content-Type-Options", "nosniff");
+  h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  h.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  if (!dev) h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -22,11 +47,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     const res = await requestHandler(request);
-    if (PRIVATE.test(url.pathname)) {
-      const r = new Response(res.body, res);
-      r.headers.set("X-Robots-Tag", "noindex, nofollow");
-      return r;
-    }
-    return res;
+    const r = new Response(res.body, res);
+    securityHeaders(r.headers, url.protocol === "http:");
+    if (PRIVATE.test(url.pathname)) r.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return r;
   },
 } satisfies ExportedHandler<Env>;

@@ -5,7 +5,7 @@ import { SITE } from "~/config";
 import { cities, districts, offers, requestFiles, requests, reviews, sectors, services, users } from "~/db/schema";
 import { getReviewForRequest } from "~/lib/reviews.server";
 import { getDb } from "~/lib/db.server";
-import { requireUser } from "~/lib/auth.server";
+import { recordAttempt, requireUser, tooManyAttempts } from "~/lib/auth.server";
 import { getCompanyByOwner } from "~/lib/company.server";
 import { deleteFile, fileUrl, uploadFile } from "~/lib/files.server";
 import { companyMatches, notify } from "~/lib/notify.server";
@@ -84,6 +84,9 @@ export async function action({ request, params }: Route.ActionArgs) {
   const db = getDb();
   const form = await request.formData();
   const intent = form.get("intent");
+  const ukey = `teklif-islem:${row.r.id}:${user.id}`;
+  if (await tooManyAttempts(ukey, 20, 60)) return data({ errors: { form: "Çok fazla işlem yaptın. Biraz sonra tekrar dene." } as Errors }, 429);
+  await recordAttempt(ukey);
   const origin = new URL(request.url).origin;
   const open = row.r.status === "open" && row.r.deadlineAt > new Date();
 
