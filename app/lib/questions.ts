@@ -11,6 +11,20 @@ export type Question = {
 };
 
 const BY_SECTOR: Record<string, Question[]> = {
+  "bakim-ve-ev-yardimi": [
+    { id: "kim", label: "Kim için?", type: "single", options: ["Ev işleri", "Bebek / küçük çocuk", "Okul çağı çocuk", "Yaşlı", "Hasta / bakıma muhtaç"], required: true },
+    { id: "siklik", label: "Ne sıklıkla?", type: "single", options: ["Tek seferlik", "Haftada 1-2 gün", "Hafta içi her gün", "Yatılı"], required: true },
+    { id: "baslangic", label: "Ne zaman başlasın?", type: "single", options: ["Hemen", "Bu hafta içinde", "Bu ay içinde", "Henüz belli değil"] },
+  ],
+  "saglik-ve-guzellik": [
+    { id: "yer", label: "Hizmeti nerede almak istersin?", type: "single", options: ["Evimde", "Uzmanın yerinde", "Online (görüntülü)", "Fark etmez"], required: true },
+    { id: "kim", label: "Kim için?", type: "single", options: ["Kendim", "Çocuğum", "Yaşlı yakınım", "Başka biri"] },
+  ],
+  "evcil-hayvan": [
+    { id: "hayvan", label: "Hangi hayvan?", type: "single", options: ["Köpek", "Kedi", "Kuş", "Diğer"], required: true },
+    { id: "boy", label: "Boyutu", type: "single", options: ["Küçük", "Orta", "Büyük"] },
+    { id: "adet", label: "Kaç hayvan?", type: "number" },
+  ],
   "insaat-ve-tadilat": [
     { id: "mekan", label: "İş nerede yapılacak?", type: "single", options: ["Daire", "Müstakil ev / villa", "Ofis / dükkan", "Bina ortak alanı", "Diğer"], required: true },
     { id: "alan", label: "Yaklaşık kaç metrekare?", type: "number", unit: "m²" },
@@ -78,6 +92,111 @@ export function wizardLabels(sectorSlug: string) {
 }
 
 const BY_SERVICE: Record<string, Question[]> = {
+  "fayans-ve-seramik-doseme": [
+    { id: "yer", label: "Nereye döşenecek?", type: "multi", options: ["Banyo", "Mutfak", "Salon / oda zemini", "Balkon / teras", "Dış cephe / bahçe"], required: true },
+    { id: "alan", label: "Yaklaşık kaç metrekare?", type: "number", unit: "m²", required: true },
+    { id: "sokum", label: "Eski fayans sökülecek mi?", type: "single", options: ["Evet", "Hayır, boş yüzey", "Üzerine döşenecek"], required: true },
+    { id: "malzeme", label: "Malzemeyi kim alacak?", type: "single", options: ["Usta/firma alsın", "Ben alacağım"], required: true },
+  ],
+  "cam-balkon": [
+    { id: "tip", label: "Cam balkon tipi", type: "single", options: ["Katlanır", "Sürme", "Isıcamlı", "Fikrim yok, önerilsin"], required: true },
+    { id: "uzunluk", label: "Balkon uzunluğu yaklaşık kaç metre?", type: "number", unit: "m" },
+    { id: "kat", label: "Kaçıncı kat?", type: "number" },
+  ],
+  "mutfak-dolabi-yapimi": [
+    { id: "kapsam", label: "Ne yapılacak?", type: "single", options: ["Sıfırdan komple mutfak", "Sadece dolap kapakları yenileme", "Ek dolap"], required: true },
+    { id: "malzeme", label: "Kapak malzemesi", type: "single", options: ["Lake", "Akrilik", "Membran", "Laminat", "Masif ahşap", "Önerilsin"] },
+    { id: "uzunluk", label: "Mutfak tezgah uzunluğu yaklaşık kaç metre?", type: "number", unit: "m" },
+    { id: "tezgah", label: "Tezgah da yapılsın mı?", type: "single", options: ["Evet", "Hayır"] },
+  ],
+  "dogalgaz-tesisati": [
+    { id: "is", label: "Ne yapılacak?", type: "single", options: ["Yeni tesisat ve proje", "Kombi bağlantısı", "Tesisat tadilatı / taşıma", "Gaz kaçağı kontrolü"], required: true },
+    { id: "mekan", label: "Mekan", type: "single", options: ["Daire", "Müstakil ev", "İş yeri"], required: true },
+    { id: "oda", label: "Kaç petek / oda?", type: "number" },
+  ],
+  "elektrikci": [
+    { id: "is", label: "Ne lazım?", type: "multi", options: ["Arıza / sigorta atıyor", "Priz veya anahtar", "Avize / lamba", "Kablo yenileme", "Sigorta kutusu (pano)", "Komple elektrik tesisatı"], required: true },
+    { id: "acil", label: "Ne kadar acil?", type: "single", options: ["Bugün", "Bu hafta", "Acelesi yok"], required: true },
+  ],
+  "tikaniklik-acma": [
+    { id: "yer", label: "Tıkanıklık nerede?", type: "multi", options: ["Lavabo", "Klozet", "Banyo / duş gideri", "Mutfak gideri", "Ana kanalizasyon / rögar"], required: true },
+    { id: "acil", label: "Ne kadar acil?", type: "single", options: ["Hemen, su taşıyor", "Bugün", "Bu hafta"], required: true },
+  ],
+  "pimapen-ve-pencere-tamiri": [
+    { id: "sorun", label: "Sorun ne?", type: "multi", options: ["Kapanmıyor / sıkışıyor", "Kol veya menteşe kırık", "Fitil / hava alıyor", "Cam kırık", "Ayar gerekiyor"], required: true },
+    { id: "adet", label: "Kaç pencere / kapı?", type: "number", required: true },
+  ],
+  "su-kacagi-tespiti": [
+    { id: "belirti", label: "Ne fark ettin?", type: "multi", options: ["Faturada artış", "Duvarda / tavanda nem", "Alt kata su sızıyor", "Sayaç dönüyor"], required: true },
+    { id: "kirma", label: "Bulunduktan sonra tamir de yapılsın mı?", type: "single", options: ["Evet, tamir de", "Sadece tespit"], required: true },
+  ],
+  "guvenlik-kamerasi-kurulumu": [
+    { id: "adet", label: "Kaç kamera?", type: "number", required: true },
+    { id: "yer", label: "Nereye?", type: "single", options: ["Ev", "İş yeri / dükkan", "Site / apartman", "Depo / fabrika"], required: true },
+    { id: "izleme", label: "Telefondan izleme olsun mu?", type: "single", options: ["Evet", "Hayır"] },
+  ],
+  "petek-temizligi": [
+    { id: "adet", label: "Kaç petek?", type: "number", required: true },
+    { id: "yontem", label: "Yöntem", type: "single", options: ["Makineyle ilaçlı temizlik", "Önerilsin"] },
+    { id: "kombi", label: "Kombi bakımı da yapılsın mı?", type: "single", options: ["Evet", "Hayır"] },
+  ],
+  "bos-ev-temizligi": [
+    { id: "oda", label: "Ev kaç oda?", type: "single", options: ["1+0 / 1+1", "2+1", "3+1", "4+1 ve üzeri"], required: true },
+    { id: "durum", label: "Evin durumu", type: "single", options: ["Taşınma sonrası, normal kirli", "Tadilat sonrası (boya, toz)", "Çok kirli / uzun süre boş kaldı"], required: true },
+  ],
+  "hamal-hizmeti": [
+    { id: "kisi", label: "Kaç hamal lazım?", type: "number", required: true },
+    { id: "is", label: "Ne taşınacak?", type: "single", options: ["Eşya yükleme / indirme", "Kat çıkarma (asansörsüz)", "Malzeme / inşaat malzemesi", "Diğer"], required: true },
+    { id: "sure", label: "Tahmini süre", type: "single", options: ["1-2 saat", "Yarım gün", "Tam gün"] },
+  ],
+  "havalimani-ve-vip-transfer": [
+    { id: "yon", label: "Transfer", type: "single", options: ["Havalimanına", "Havalimanından", "Gidiş dönüş", "Şehir içi VIP"], required: true },
+    { id: "kisi", label: "Kaç kişi?", type: "number", required: true },
+    { id: "arac", label: "Araç tipi", type: "single", options: ["Binek", "Vito / minivan", "Minibüs", "Fark etmez"] },
+  ],
+  "direksiyon-dersi-ve-surucu-kursu": [
+    { id: "is", label: "Ne lazım?", type: "single", options: ["Ehliyet kursu (sıfırdan)", "Ehliyetim var, direksiyon pratiği", "Sınavdan kaldım, ek ders"], required: true },
+    { id: "vites", label: "Vites", type: "single", options: ["Manuel", "Otomatik"], required: true },
+  ],
+  "sinav-koclugu": [
+    { id: "sinav", label: "Hangi sınav?", type: "single", options: ["LGS", "YKS (TYT/AYT)", "KPSS", "ALES / DGS", "Diğer"], required: true },
+    { id: "sekil", label: "Nasıl?", type: "single", options: ["Yüz yüze", "Online", "Fark etmez"], required: true },
+  ],
+  "ev-yardimcisi": [
+    { id: "siklik", label: "Ne sıklıkla?", type: "single", options: ["Tek seferlik", "Haftada 1 gün", "Haftada 2-3 gün", "Hafta içi her gün", "Yatılı"], required: true },
+    { id: "oda", label: "Ev kaç oda?", type: "single", options: ["1+1", "2+1", "3+1", "4+1 ve üzeri"], required: true },
+    { id: "isler", label: "Hangi işler?", type: "multi", options: ["Temizlik", "Ütü", "Yemek", "Çocuk takibi"] },
+  ],
+  "cocuk-bakicisi": [
+    { id: "yas", label: "Çocuğun yaşı", type: "single", options: ["0-1 yaş", "1-3 yaş", "3-6 yaş", "6 yaş üzeri"], required: true },
+    { id: "siklik", label: "Çalışma şekli", type: "single", options: ["Gündüzlü, hafta içi", "Yatılı", "Saatlik / akşam", "Hafta sonu"], required: true },
+    { id: "cocuk", label: "Kaç çocuk?", type: "number" },
+  ],
+  "yasli-ve-hasta-bakicisi": [
+    { id: "durum", label: "Bakım gereken kişinin durumu", type: "single", options: ["Kendi işini görüyor, refakat yeter", "Yarı bağımlı", "Yatağa bağımlı", "Ameliyat sonrası"], required: true },
+    { id: "siklik", label: "Çalışma şekli", type: "single", options: ["Gündüzlü", "Yatılı", "Gece refakat", "Hastanede refakat"], required: true },
+  ],
+  "psikolog-ve-terapi": [
+    { id: "kim", label: "Kim için?", type: "single", options: ["Kendim", "Çift terapisi", "Çocuk / ergen", "Aile"], required: true },
+    { id: "sekil", label: "Görüşme şekli", type: "single", options: ["Yüz yüze", "Online", "Fark etmez"], required: true },
+  ],
+  "kuafor-gelin-saci-ve-makyaj": [
+    { id: "is", label: "Ne lazım?", type: "multi", options: ["Gelin saçı", "Gelin makyajı", "Nişan / davet saçı ve makyajı", "Evde kuaför"], required: true },
+    { id: "yer", label: "Nerede?", type: "single", options: ["Evde / otelde", "Salonda"], required: true },
+    { id: "kisi", label: "Kaç kişi?", type: "number" },
+  ],
+  "kopek-egitimi-ve-gezdirme": [
+    { id: "is", label: "Ne lazım?", type: "single", options: ["Temel itaat eğitimi", "Davranış sorunu", "Günlük gezdirme", "Yavru eğitimi"], required: true },
+    { id: "boy", label: "Köpeğin boyutu", type: "single", options: ["Küçük", "Orta", "Büyük"], required: true },
+  ],
+  "grafik-tasarim": [
+    { id: "is", label: "Ne tasarlanacak?", type: "multi", options: ["Logo", "Kurumsal kimlik", "Sosyal medya görselleri", "Afiş / broşür / katalog", "Ambalaj / etiket", "Menü"], required: true },
+    { id: "teslim", label: "Ne zamana lazım?", type: "single", options: ["Bu hafta", "Bu ay", "Acelesi yok"] },
+  ],
+  "kamyonet-ve-panelvan-nakliye": [
+    { id: "yuk", label: "Ne taşınacak?", type: "single", options: ["Birkaç parça eşya", "Öğrenci / 1+1 ev", "Ticari mal / koli", "Beyaz eşya"], required: true },
+    { id: "hamal", label: "Taşıma yardımı lazım mı?", type: "single", options: ["Evet, şoför yardım etsin", "Hayır, sadece araç"], required: true },
+  ],
   "boya-badana": [
     { id: "mekan", label: "Neresi boyanacak?", type: "single", options: ["Daire (içi)", "Müstakil ev (içi)", "Ofis / dükkan", "Dış cephe"], required: true },
     { id: "oda", label: "Kaç oda?", type: "single", options: ["1+0 / 1+1", "2+1", "3+1", "4+1 ve üzeri", "Sadece birkaç duvar"], required: true },

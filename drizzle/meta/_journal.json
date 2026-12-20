@@ -85,6 +85,13 @@
       "when": 1797781480276,
       "tag": "0011_preferred_company",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797784529824,
+      "tag": "0012_seed_yeni_hizmetler",
+      "breakpoints": true
     }
   ]
 }
