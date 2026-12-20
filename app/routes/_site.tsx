@@ -25,7 +25,7 @@ export default function SiteLayout({ loaderData }: Route.ComponentProps) {
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      <Footer user={loaderData.user} />
     </div>
   );
 }

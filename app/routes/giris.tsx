@@ -14,7 +14,10 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  if (await getUser(request)) throw redirect("/hesabim");
+  if (await getUser(request)) {
+    const s = new URL(request.url).searchParams.get("sonra");
+    throw redirect(s && s.startsWith("/") && !s.startsWith("//") ? s : "/hesabim");
+  }
   const url = new URL(request.url);
   return { sonra: url.searchParams.get("sonra"), yenilendi: url.searchParams.has("yenilendi"), hata: url.searchParams.get("hata")?.slice(0, 200) ?? null, providers: enabledProviders() };
 }

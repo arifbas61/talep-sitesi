@@ -29,7 +29,10 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  if (await getUser(request)) throw redirect("/hesabim");
+  if (await getUser(request)) {
+    const s = new URL(request.url).searchParams.get("sonra");
+    throw redirect(s && s.startsWith("/") && !s.startsWith("//") ? s : "/hesabim");
+  }
   const url = new URL(request.url);
   return { tur: url.searchParams.get("tur") === "firma" ? "company" : "customer", sonra: url.searchParams.get("sonra"), providers: enabledProviders(), turnstile: turnstileSiteKey() };
 }

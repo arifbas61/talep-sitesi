@@ -1,8 +1,8 @@
-import { Logo } from "./Header";
+import { Logo, type HeaderUser } from "./Header";
 import { Link } from "react-router";
 import { SITE } from "~/config";
 
-export function Footer() {
+export function Footer({ user = null }: { user?: HeaderUser }) {
   return (
     <footer className="mt-24 bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm md:grid-cols-4">
@@ -26,8 +26,19 @@ export function Footer() {
         <div>
           <p className="font-semibold text-white">Firmalar</p>
           <ul className="mt-3 space-y-2 text-white/60">
-            <li><Link to="/hizmet-ver">Hizmet veren olarak katıl</Link></li>
-            <li><Link to="/giris">Firma girişi</Link></li>
+            {user?.accountType === "company" ? (
+              <>
+                <li><Link to="/firma/talepler">İş fırsatları</Link></li>
+                <li><Link to="/hesabim/firma">Firma profilim</Link></li>
+              </>
+            ) : user ? (
+              <li><Link to="/hesabim/firma">Hizmet veren olarak katıl</Link></li>
+            ) : (
+              <>
+                <li><Link to="/hizmet-ver">Hizmet veren olarak katıl</Link></li>
+                <li><Link to="/giris">Firma girişi</Link></li>
+              </>
+            )}
           </ul>
         </div>
         <div>

@@ -4,7 +4,8 @@ import { SITE } from "~/config";
 import { faqLd, seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
 import { eq } from "drizzle-orm";
-import { cities, requests, services } from "~/db/schema";
+import { cities, companies, requests, services } from "~/db/schema";
+import { getUser } from "~/lib/auth.server";
 import { getDb } from "~/lib/db.server";
 
 export function meta() {
@@ -27,7 +28,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const talep = talepId
     ? await getDb().select({ id: requests.id, service: services.name, serviceSlug: services.slug, city: cities.name }).from(requests).innerJoin(services, eq(services.id, requests.serviceId)).innerJoin(cities, eq(cities.id, requests.cityId)).where(eq(requests.id, talepId)).get()
     : null;
-  return { services: sectors.flatMap((s) => s.services.slice(0, 2).map((v) => ({ ...v, icon: s.icon }))), talep: talep ?? null };
+  // Giriş yapmış kişiye "üye ol / hesabım var" yerine kendi durumuna uygun yol gösterilir.
+  const user = await getUser(request);
+  const company = user ? await getDb().select({ status: companies.status }).from(companies).where(eq(companies.ownerUserId, user.id)).get() : null;
+  const me = user ? { status: company?.status ?? "none" } : null;
+  return { services: sectors.flatMap((s) => s.services.slice(0, 2).map((v) => ({ ...v, icon: s.icon }))), talep: talep ?? null, me };
 }
 
 const reasons = [
@@ -48,6 +53,18 @@ const steps = [
 
 export default function HizmetVer({ loaderData }: Route.ComponentProps) {
   const t = loaderData.talep;
+  const me = loaderData.me;
+  const approved = me?.status === "approved";
+  const pending = me?.status === "pending";
+  // Ana düğme ve hizmet bağlantıları kişinin durumuna göre
+  const main = !me
+    ? { to: "/kayit?tur=firma", label: "Ücretsiz üye ol" }
+    : approved
+      ? { to: "/firma/talepler", label: "İş fırsatlarına git" }
+      : pending
+        ? { to: "/hesabim/firma", label: "Profilin incelemede, durumu gör" }
+        : { to: "/hesabim/firma", label: "Hizmet veren profilimi tamamla" };
+  const serviceLink = (slug: string) => (!me ? `/kayit?tur=firma&hizmet=${slug}` : approved || pending ? main.to : `/hesabim/firma?hizmet=${slug}`);
   return (
     <>
       {t && (
@@ -55,8 +72,14 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-ink">
             <p><b>{t.service} · {t.city}</b> işine teklif vermek için ücretsiz hizmet veren olarak katıl. Profilin onaylanınca bu talebe ve bölgendeki diğer işlere teklif verebilirsin.</p>
             <div className="flex flex-wrap gap-2 text-sm">
-              <Link to={`/kayit?tur=firma&hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">Ücretsiz katıl</Link>
-              <Link to={`/giris?sonra=${encodeURIComponent(`/firma/talepler/${t.id}`)}`} className="rounded-full bg-white px-4 py-2 font-semibold text-ink">Hesabım var, giriş yap</Link>
+              {me ? (
+                <Link to={approved ? `/firma/talepler/${t.id}` : `/hesabim/firma?hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">{approved ? "Talebe git" : "Profilimi tamamla"}</Link>
+              ) : (
+                <>
+                  <Link to={`/kayit?tur=firma&hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">Ücretsiz katıl</Link>
+                  <Link to={`/giris?sonra=${encodeURIComponent(`/firma/talepler/${t.id}`)}`} className="rounded-full bg-white px-4 py-2 font-semibold text-ink">Hesabım var, giriş yap</Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -68,15 +91,15 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-5xl">İşini iyi yapıyorsan, müşteri bizden</h1>
             <p className="mt-5 text-lg text-white/70">İşini yazmış müşteriler seni bekliyor. Kayıt ücretsiz, teklif vermek ücretsiz.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/kayit?tur=firma" className="rounded-lg bg-white px-6 py-3 font-semibold text-brand-900 hover:bg-brand-50">Ücretsiz üye ol</Link>
-              <Link to="/giris" className="rounded-lg px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Hesabım var</Link>
+              <Link to={main.to} className="rounded-lg bg-white px-6 py-3 font-semibold text-brand-900 hover:bg-brand-50">{main.label}</Link>
+              {!me && <Link to="/giris" className="rounded-lg px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Hesabım var</Link>}
             </div>
           </div>
           <div className="rounded-3xl bg-white/10 p-6">
             <p className="font-semibold">Hangi işi yapıyorsun?</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {loaderData.services.map((s) => (
-                <Link key={s.id} to={`/kayit?tur=firma&hizmet=${s.slug}`} className="rounded-full bg-white/15 px-3 py-1.5 text-sm hover:bg-white hover:text-brand-900">{s.icon} {s.name}</Link>
+                <Link key={s.id} to={serviceLink(s.slug)} className="rounded-full bg-white/15 px-3 py-1.5 text-sm hover:bg-white hover:text-brand-900">{s.icon} {s.name}</Link>
               ))}
             </div>
           </div>
@@ -108,7 +131,7 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
             ))}
           </ol>
           <div className="mt-10 text-center">
-            <Link to="/kayit?tur=firma" className="inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700">Hemen ücretsiz katıl</Link>
+            <Link to={main.to} className="inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700">{me ? main.label : "Hemen ücretsiz katıl"}</Link>
           </div>
         </div>
       </section>

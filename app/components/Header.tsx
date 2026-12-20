@@ -33,7 +33,7 @@ const nav = [
 
 type NavSector = { name: string; slug: string; icon: string };
 
-type HeaderUser = { name: string; accountType: "customer" | "company"; unread?: number } | null;
+export type HeaderUser = { name: string; accountType: "customer" | "company"; unread?: number } | null;
 
 function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
   return (
