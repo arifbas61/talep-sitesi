@@ -2,9 +2,11 @@ import { Link } from "react-router";
 import type { Route } from "./+types/hizmet";
 import { SITE } from "~/config";
 import { faqLd, seo, serviceLd } from "~/lib/seo";
-import { getServiceBySlug, listCities } from "~/lib/catalog.server";
+import { countCompanies, getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
+import { ProvidersSection } from "~/components/ProviderList";
+import { listProviders } from "~/lib/providers.server";
 import { getRehber } from "~/content/rehberler";
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
@@ -26,8 +28,9 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export async function loader({ params }: Route.LoaderArgs) {
   const data = await getServiceBySlug(params.slug);
   if (!data) throw new Response("Bulunamadı", { status: 404 });
-  const cities = (await listCities()).filter((c) => POPULAR_CITY_SLUGS.includes(c.slug));
-  return { ...data, cities };
+  const [all, providers, providerTotal] = await Promise.all([listCities(), listProviders({ serviceId: data.service.id, limit: 6 }), countCompanies({ serviceId: data.service.id })]);
+  const cities = all.filter((c) => POPULAR_CITY_SLUGS.includes(c.slug));
+  return { ...data, cities, providers, providerTotal };
 }
 
 const faq = (n: string) => [
@@ -50,6 +53,14 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
           <p className="mt-4 text-lg text-slate-600">
             {service.description ?? `İşini birkaç soruda anlat; ${service.name.toLocaleLowerCase("tr-TR")} hizmeti veren onaylı firma ve ustalar sana teklif göndersin.`}
           </p>
+
+          <ProvidersSection
+            title={`${service.name} hizmeti veren firma ve ustalar`}
+            list={loaderData.providers}
+            total={loaderData.providerTotal}
+            what={service.name}
+            params={`hizmet=${service.slug}`}
+          />
 
           {rehber && <RehberBlok rehber={rehber} hizmet={service.name} slug={service.slug} />}
 

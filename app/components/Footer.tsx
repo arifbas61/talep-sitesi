@@ -14,6 +14,7 @@ export function Footer() {
           <p className="font-semibold text-white">Hizmet alanları</p>
           <ul className="mt-3 space-y-2 text-white/60">
             <li><Link to="/hizmetler">Tüm hizmetler</Link></li>
+            <li><Link to="/firmalar">Firmalar ve ustalar</Link></li>
             <li><Link to="/nasil-calisir">Nasıl çalışır?</Link></li>
             <li><Link to="/iller">İllere göre hizmetler</Link></li>
             <li><Link to="/il/istanbul/evden-eve-nakliyat">İstanbul Evden Eve Nakliyat</Link></li>

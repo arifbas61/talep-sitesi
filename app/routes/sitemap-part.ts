@@ -15,6 +15,7 @@ async function entries(part: string): Promise<Entry[] | null> {
         { path: "/hizmetler", priority: "0.9", changefreq: "weekly" },
         { path: "/iller", priority: "0.8", changefreq: "weekly" },
         { path: "/son-talepler", priority: "0.7", changefreq: "daily" },
+        { path: "/firmalar", priority: "0.7", changefreq: "daily" },
         { path: "/nasil-calisir", priority: "0.5" },
         { path: "/hizmet-ver", priority: "0.7" },
         { path: "/kvkk", priority: "0.2" },

@@ -5,6 +5,8 @@ import { seo, serviceLd } from "~/lib/seo";
 import { countCompanies, getCityBySlug, getServiceBySlug, listCities } from "~/lib/catalog.server";
 import { locative, POPULAR_CITY_SLUGS } from "~/lib/catalog";
 import { Breadcrumbs } from "~/components/Breadcrumbs";
+import { ProvidersSection } from "~/components/ProviderList";
+import { listProviders } from "~/lib/providers.server";
 import { getRehber } from "~/content/rehberler";
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -23,9 +25,13 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export async function loader({ params }: Route.LoaderArgs) {
   const [city, svc] = await Promise.all([getCityBySlug(params.il), getServiceBySlug(params.hizmet)]);
   if (!city || !svc) throw new Response("Bulunamadı", { status: 404 });
-  const [companyCount, all] = await Promise.all([countCompanies({ serviceId: svc.service.id, cityId: city.id }), listCities()]);
+  const [companyCount, all, providers] = await Promise.all([
+    countCompanies({ serviceId: svc.service.id, cityId: city.id }),
+    listCities(),
+    listProviders({ serviceId: svc.service.id, cityId: city.id, limit: 6 }),
+  ]);
   const otherCities = all.filter((c) => POPULAR_CITY_SLUGS.includes(c.slug) && c.id !== city.id);
-  return { city, ...svc, companyCount, otherCities };
+  return { city, ...svc, companyCount, otherCities, providers };
 }
 
 export default function IlHizmet({ loaderData }: Route.ComponentProps) {
@@ -42,6 +48,14 @@ export default function IlHizmet({ loaderData }: Route.ComponentProps) {
               ? `${locative(city.name)} ${companyCount} onaylı firma ${lower} hizmeti veriyor.`
               : `${locative(city.name)} ${lower} hizmeti veren firmalar yeni yeni katılıyor. İşini şimdi yaz, bölgene firma katıldıkça teklifler sana gelsin.`}
           </p>
+
+          <ProvidersSection
+            title={`${locative(city.name)} ${lower} yapan firma ve ustalar`}
+            list={loaderData.providers}
+            total={companyCount}
+            what={`${locative(city.name)} ${lower}`}
+            params={`hizmet=${service.slug}&il=${city.slug}`}
+          />
 
           <section className="prose mt-10 max-w-none text-slate-700">
             <h2 className="text-xl font-semibold text-slate-900">{locative(city.name)} {lower} hizmeti nasıl alınır?</h2>

@@ -26,6 +26,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 
 const nav = [
   { to: "/hizmetler", label: "Tüm hizmetler" },
+  { to: "/firmalar", label: "Firmalar ve ustalar" },
   { to: "/nasil-calisir", label: "Nasıl çalışır?" },
   { to: "/hizmet-ver", label: "Hizmet ver" },
 ];
