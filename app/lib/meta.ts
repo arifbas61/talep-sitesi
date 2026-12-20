@@ -1,6 +1,6 @@
 // Meta (Facebook/Instagram) reklam ölçümü. Piksel kimliği herkese açıktır.
 // Ölçüm yalnızca ziyaretçi çerez bannerında "Kabul et" derse çalışır (KVKK açık rıza).
-export const META_PIXEL_ID = "1960207352088864";
+export const META_PIXEL_ID = "1042959425542767";
 export const CONSENT_COOKIE = "cerez_izni";
 export const CONSENT_KEY = "cerez-izni";
 
