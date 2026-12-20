@@ -22,6 +22,8 @@ import {
 import { sendVerifyEmail } from "~/lib/email.server";
 import { uploadFile } from "~/lib/files.server";
 import { notifyNewRequest } from "~/lib/notify.server";
+import { sendMetaEvent } from "~/lib/meta.server";
+import { withEvent } from "~/lib/meta";
 import { normalizeTr } from "~/lib/catalog";
 import { descriptionProblem, questionsFor, wizardLabels, WHEN_OPTIONS, type Question } from "~/lib/questions";
 import { Alert } from "~/components/Form";
@@ -226,7 +228,9 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   if (user!.emailVerified) await notifyNewRequest(url.origin, id);
-  return redirect(`/taleplerim/${id}?yeni=1`, cookie ? { headers: { "Set-Cookie": cookie } } : undefined);
+  const eventId = `talep-${id}`;
+  await sendMetaEvent(request, { name: "Lead", eventId, email: user!.email, sourceUrl: url.href, customData: { content_name: found.service.slug } });
+  return redirect(withEvent(`/taleplerim/${id}?yeni=1`, eventId), cookie ? { headers: { "Set-Cookie": cookie } } : undefined);
 }
 
 /* ------------------------------ Görünüm ------------------------------ */

@@ -4,6 +4,8 @@ import { SITE } from "~/config";
 import { createSession } from "~/lib/auth.server";
 import { clearOauthCookie, finishLogin } from "~/lib/oauth.server";
 import { AuthCard } from "~/components/Form";
+import { sendMetaEvent } from "~/lib/meta.server";
+import { withEvent } from "~/lib/meta";
 
 export function meta() {
   return [{ title: `Giriş | ${SITE.name}` }, { name: "robots", content: "noindex" }];
@@ -16,6 +18,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   headers.append("Set-Cookie", clearOauthCookie(request));
   headers.append("Set-Cookie", await createSession(request, r.userId));
   const next = r.sonra || (r.created ? (r.accountType === "company" ? "/hesabim?hosgeldin=firma" : "/hesabim?hosgeldin=1") : "/hesabim");
+  if (r.created && next.includes("hosgeldin=")) {
+    const eventId = `kayit-${r.userId}`;
+    await sendMetaEvent(request, { name: "CompleteRegistration", eventId, sourceUrl: request.url, customData: { content_name: r.accountType === "company" ? "hizmet veren" : "hizmet alan" } });
+    throw redirect(withEvent(next, eventId), { headers });
+  }
   throw redirect(next, { headers });
 }
 

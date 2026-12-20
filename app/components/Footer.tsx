@@ -47,6 +47,7 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
             <li><Link to="/kvkk" className="hover:text-white">KVKK aydınlatma metni</Link></li>
             <li><Link to="/kullanim-kosullari" className="hover:text-white">Kullanım koşulları</Link></li>
             <li><Link to="/kvkk#cerezler" className="hover:text-white">Çerez politikası</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("cerez-tercihleri"))} className="hover:text-white">Çerez tercihleri</button></li>
             <li><a href={`mailto:${"info@birtalep.com"}`} className="hover:text-white">İletişim: info@birtalep.com</a></li>
           </ul>
         </div>

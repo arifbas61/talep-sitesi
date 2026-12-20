@@ -58,7 +58,9 @@ const DOCS: Record<string, Doc> = {
       {
         h: "Çerezler",
         p: [
-          "Sitede yalnızca oturumunuzu açık tutmak ve güvenliği sağlamak için zorunlu çerezler kullanılır. Reklam veya takip çerezi kullanılmaz; bu nedenle ayrıca çerez onayı istenmez.",
+          "Zorunlu çerezler: oturumunuzu açık tutmak, güvenliği sağlamak ve çerez tercihinizi hatırlamak için kullanılır; bunlar için onay istenmez.",
+          "Reklam ölçüm çerezleri (Meta Platforms, Facebook ve Instagram): yalnızca sitenin altındaki bannerda \"Kabul et\" derseniz çalışır. Reklamlarımızı gören kişilerin siteyi ziyaret edip etmediğini, talep oluşturup oluşturmadığını veya hizmet veren olarak kaydolup olmadığını ölçmek için kullanılır. Bu kapsamda tarayıcı bilgileriniz, IP adresiniz, ziyaret ettiğiniz sayfa ve kayıt e-postanızın geri çevrilemez şifrelenmiş (karma) hâli Meta'ya, yurt dışına aktarılır. Talep ayrıntılarınız, adınız ve telefonunuz paylaşılmaz.",
+          "Bu izni KVKK m.5/1 ve m.9 uyarınca açık rızanıza dayanarak alırız. Rızanızı istediğiniz zaman sayfanın altındaki \"Çerez tercihleri\" bağlantısından geri alabilirsiniz; geri aldığınızda ölçüm durur.",
         ],
       },
     ],

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Turnstile } from "~/components/Turnstile";
 import { TURNSTILE_ERROR, turnstileOk, turnstileSiteKey } from "~/lib/turnstile.server";
 import { data, Form, Link, redirect } from "react-router";
+import { sendMetaEvent } from "~/lib/meta.server";
+import { withEvent } from "~/lib/meta";
 import type { Route } from "./+types/kayit";
 import { eq } from "drizzle-orm";
 import { SITE } from "~/config";
@@ -89,7 +91,9 @@ export async function action({ request }: Route.ActionArgs) {
 
   const cookie = await createSession(request, id);
   const next = accountType === "company" ? "/hesabim?hosgeldin=firma" : safeRedirect(form.get("sonra"), "/hesabim?hosgeldin=1");
-  return redirect(next, { headers: { "Set-Cookie": cookie } });
+  const eventId = `kayit-${id}`;
+  await sendMetaEvent(request, { name: "CompleteRegistration", eventId, email, sourceUrl: request.url, customData: { content_name: accountType === "company" ? "hizmet veren" : "hizmet alan" } });
+  return redirect(next.includes("hosgeldin=") ? withEvent(next, eventId) : next, { headers: { "Set-Cookie": cookie } });
 }
 
 const types = [
