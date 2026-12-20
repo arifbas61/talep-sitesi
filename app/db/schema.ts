@@ -222,6 +222,8 @@ export const requests = sqliteTable(
     viewCount: integer("view_count").notNull().default(0),
     offerCount: integer("offer_count").notNull().default(0),
     // 24 saatte teklif gelmeyen talep: yöneticiye haber verildiği an ve elle takibin bittiği an
+    // Müşteri bir firmanın sayfasından "Teklif iste" dediyse o firma (bölgesi uymasa da talebi görür).
+    preferredCompanyId: text("preferred_company_id"),
     staleNotifiedAt: integer("stale_notified_at", { mode: "timestamp" }),
     followupDoneAt: integer("followup_done_at", { mode: "timestamp" }),
     followupNote: text("followup_note"),

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/firma-talepler";
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, ne, or } from "drizzle-orm";
 import { SITE } from "~/config";
 import { cities, districts, offers, requests, services } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
@@ -15,9 +15,40 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireUser(request);
   const company = await getCompanyByOwner(user.id);
-  if (!company || company.status !== "approved") return { ready: false as const, status: company?.status ?? null };
-  const { serviceIds, cityIds } = await getCompanyExtras(company.id);
   const url = new URL(request.url);
+  const db0 = getDb();
+  // Uyarı: tıklanan talep neden açılamadı?
+  const noteId = url.searchParams.get("uyumsuz") ?? url.searchParams.get("kapali") ?? url.searchParams.get("talep");
+  const noteRow = noteId
+    ? await db0.select({ service: services.name, city: cities.name, status: requests.status }).from(requests).innerJoin(services, eq(services.id, requests.serviceId)).innerJoin(cities, eq(cities.id, requests.cityId)).where(eq(requests.id, noteId)).get()
+    : null;
+  const notice = noteRow ? { kind: url.searchParams.has("uyumsuz") ? "uyumsuz" : url.searchParams.has("kapali") ? "kapali" : "talep", service: noteRow.service, city: noteRow.city } : null;
+
+  if (!company || company.status !== "approved") {
+    // Onay beklerken de bölgedeki işleri görsün (sadece özet, detay yok).
+    const extras = company ? await getCompanyExtras(company.id) : { serviceIds: [] as number[], cityIds: [] as number[] };
+    const conds = [eq(requests.status, "open"), gt(requests.deadlineAt, new Date()), ne(requests.userId, user.id)];
+    if (extras.serviceIds.length) conds.push(inArray(requests.serviceId, extras.serviceIds));
+    if (extras.cityIds.length) conds.push(inArray(requests.cityId, extras.cityIds));
+    const preview = await db0
+      .select({ id: requests.id, service: services.name, city: cities.name, district: districts.name, createdAt: requests.createdAt, offerCount: requests.offerCount })
+      .from(requests)
+      .innerJoin(services, eq(services.id, requests.serviceId))
+      .innerJoin(cities, eq(cities.id, requests.cityId))
+      .leftJoin(districts, eq(districts.id, requests.districtId))
+      .where(and(...conds))
+      .orderBy(desc(requests.createdAt))
+      .limit(10);
+    return {
+      ready: false as const,
+      status: company?.status ?? null,
+      kind: company?.kind ?? null,
+      filtered: extras.serviceIds.length > 0,
+      notice,
+      preview: preview.map((p) => ({ ...p, createdAt: p.createdAt.toISOString() })),
+    };
+  }
+  const { serviceIds, cityIds } = await getCompanyExtras(company.id);
   const sekme = url.searchParams.get("sekme") === "tekliflerim" ? "tekliflerim" : "acik";
   const svcFilter = Number(url.searchParams.get("hizmet")) || null;
   const db = getDb();
@@ -37,10 +68,22 @@ export async function loader({ request }: Route.LoaderArgs) {
     rows = mine.length ? await base.where(inArray(requests.id, mine.map((m) => m.requestId))).orderBy(desc(requests.createdAt)).limit(100) : [];
   } else if (serviceIds.length && cityIds.length) {
     rows = await base
-      .where(and(eq(requests.status, "open"), gt(requests.deadlineAt, new Date()), inArray(requests.serviceId, svcFilter && serviceIds.includes(svcFilter) ? [svcFilter] : serviceIds), inArray(requests.cityId, cityIds)))
+      .where(
+        and(
+          eq(requests.status, "open"),
+          gt(requests.deadlineAt, new Date()),
+          ne(requests.userId, user.id),
+          or(
+            and(inArray(requests.serviceId, svcFilter && serviceIds.includes(svcFilter) ? [svcFilter] : serviceIds), inArray(requests.cityId, cityIds)),
+            eq(requests.preferredCompanyId, company.id),
+          ),
+        ),
+      )
       .orderBy(desc(requests.createdAt))
       .limit(100);
-  } else rows = [];
+  } else {
+    rows = await base.where(and(eq(requests.status, "open"), eq(requests.preferredCompanyId, company.id))).orderBy(desc(requests.createdAt)).limit(100);
+  }
 
   const svcNames = serviceIds.length ? await db.select({ id: services.id, name: services.name }).from(services).where(inArray(services.id, serviceIds)) : [];
   return {
@@ -49,6 +92,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     svcFilter,
     svcNames,
     myOfferCount: mine.length,
+    notice,
     rows: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), description: r.description.slice(0, 180), mine: mineMap.get(r.id)?.status ?? null })),
   };
 }
@@ -57,11 +101,40 @@ const OFFER_LABEL: Record<string, string> = { active: "Teklif verdin", accepted:
 
 export default function FirmaTalepler({ loaderData: d }: Route.ComponentProps) {
   if (!d.ready) {
+    const title =
+      d.status === "pending" ? "Profilin inceleniyor, işler seni bekliyor"
+      : d.status === "rejected" ? "Profilinde düzeltilmesi gereken bir şey var"
+      : d.status === "suspended" ? "Hesabın askıya alındı"
+      : d.status ? "Profilini tamamla, teklif vermeye başla"
+      : "Teklif vermek için hizmet veren profilini oluştur";
+    const text =
+      d.status === "pending" ? "Genellikle 1 iş günü içinde sonuçlanır, onaylanınca e-postayla haber vereceğiz. Aşağıda bölgende şu an açık olan talepleri görüyorsun; onaydan sonra hepsine teklif verebilirsin."
+      : d.status === "rejected" ? "Firma profilim sayfasındaki notu düzeltip yeniden onaya gönder."
+      : d.status === "suspended" ? "Destek ekibimize info@birtalep.com adresinden yaz."
+      : d.kind === "individual" ? "Hizmet verdiğin alanları ve illeri ekleyip onaya gönder. Bireysel ustalardan vergi levhası istemiyoruz."
+      : "Birkaç dakikada profilini oluştur: firmaysan vergi levhanı yükle, bireysel ustaysan gerek yok. Aynı hesapla hizmet almaya da devam edebilirsin.";
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-extrabold text-ink">Talepleri görmek için firma profilin onaylanmalı</h1>
-        <p className="mt-3 text-slate-600">{d.status === "pending" ? "Profilin inceleniyor. Onaylanınca sana e-postayla haber vereceğiz." : "Firma bilgilerini, hizmet alanlarını, illeri ve vergi levhanı ekleyip onaya gönder."}</p>
-        <Link to="/hesabim/firma" className="mt-6 inline-block rounded-full bg-brand-600 px-6 py-3 font-semibold text-white">Firma profilim</Link>
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        {d.notice && <Notice n={d.notice} />}
+        <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-slate-200/70">
+          <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
+          <p className="mx-auto mt-3 max-w-xl text-slate-600">{text}</p>
+          <Link to="/hesabim/firma" className="mt-6 inline-block rounded-full bg-brand-600 px-6 py-3 font-semibold text-white">{d.status ? "Profilime git" : "Hizmet veren profilimi oluştur"}</Link>
+        </div>
+        {d.preview.length > 0 && (
+          <section className="mt-8">
+            <h2 className="text-lg font-bold text-ink">{d.filtered ? "Bölgendeki açık talepler" : "Sitedeki son açık talepler"}</h2>
+            <p className="mt-1 text-sm text-slate-500">Detayları ve teklif formunu onaydan sonra görürsün. Müşterilerin kişisel bilgileri gizlidir.</p>
+            <ul className="mt-4 space-y-2">
+              {d.preview.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-5 py-4 ring-1 ring-slate-200/70">
+                  <span className="font-semibold text-ink">{p.service} <span className="font-normal text-slate-500">· {p.district ? `${p.district}, ${p.city}` : p.city}</span></span>
+                  <span className="text-sm text-slate-500" suppressHydrationWarning>{ago(p.createdAt)} · {p.offerCount ? `${p.offerCount} teklif` : "henüz teklif yok"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     );
   }
@@ -70,6 +143,7 @@ export default function FirmaTalepler({ loaderData: d }: Route.ComponentProps) {
       <Link to="/hesabim" className="text-sm text-slate-500 hover:text-brand-700">← Hesabım</Link>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">İş fırsatları</h1>
       <p className="mt-1 text-slate-600">Hizmet verdiğin alanlarda ve illerde açılan talepler. Teklif vermek ücretsiz.</p>
+      {d.notice && <div className="mt-4"><Notice n={d.notice} /></div>}
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <Link to="?sekme=acik" className={`rounded-full px-4 py-2 text-sm font-semibold ${d.sekme === "acik" ? "bg-ink text-white" : "bg-white ring-1 ring-slate-200"}`}>Açık talepler</Link>
@@ -116,6 +190,21 @@ export default function FirmaTalepler({ loaderData: d }: Route.ComponentProps) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function Notice({ n }: { n: { kind: string; service: string; city: string } }) {
+  const text =
+    n.kind === "uyumsuz"
+      ? `"${n.service} · ${n.city}" talebi hizmet verdiğin alanlarda ya da illerde değil, bu yüzden açılamadı. Bu işi de yapıyorsan profiline ${n.service} hizmetini ve ${n.city} ilini ekle.`
+      : n.kind === "kapali"
+        ? `"${n.service} · ${n.city}" talebi artık teklif almıyor: müşteri bir firma seçti ya da talebin süresi doldu.`
+        : `"${n.service} · ${n.city}" talebine teklif vermek için önce profilinin onaylanması gerekiyor.`;
+  return (
+    <div className="mb-6 rounded-2xl bg-accent-500/15 px-5 py-4 text-sm text-ink">
+      {text}
+      {n.kind === "uyumsuz" && <Link to="/hesabim/firma" className="ml-2 font-semibold text-brand-700 hover:underline">Profilimi düzenle →</Link>}
     </div>
   );
 }

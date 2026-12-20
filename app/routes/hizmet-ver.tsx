@@ -3,6 +3,9 @@ import type { Route } from "./+types/hizmet-ver";
 import { SITE } from "~/config";
 import { faqLd, seo } from "~/lib/seo";
 import { listSectorsWithServices } from "~/lib/catalog.server";
+import { eq } from "drizzle-orm";
+import { cities, requests, services } from "~/db/schema";
+import { getDb } from "~/lib/db.server";
 
 export function meta() {
   return seo({ title: `Hizmet ver, ücretsiz teklif ver | ${SITE.name}`, description: "Firma ya da bireysel usta olarak birtalep'e katıl, bölgendeki müşteri taleplerini gör ve ücretsiz teklif ver.", path: "/hizmet-ver" });
@@ -17,9 +20,14 @@ const FAQ = [
   { q: "İyi bir teklif nasıl yazılır?", a: "Fiyatı net yaz, KDV durumunu belirt, işin kaç günde biteceğini ve neleri kapsadığını kısaca anlat. İlk 24 saatte verilen açık teklifler daha çok kabul ediliyor." },
 ];
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   const sectors = await listSectorsWithServices();
-  return { services: sectors.flatMap((s) => s.services.slice(0, 2).map((v) => ({ ...v, icon: s.icon }))) };
+  // "Son talepler"den "Teklif ver"e basan ziyaretçi: hangi işe teklif vermek istediğini göster.
+  const talepId = new URL(request.url).searchParams.get("talep");
+  const talep = talepId
+    ? await getDb().select({ id: requests.id, service: services.name, serviceSlug: services.slug, city: cities.name }).from(requests).innerJoin(services, eq(services.id, requests.serviceId)).innerJoin(cities, eq(cities.id, requests.cityId)).where(eq(requests.id, talepId)).get()
+    : null;
+  return { services: sectors.flatMap((s) => s.services.slice(0, 2).map((v) => ({ ...v, icon: s.icon }))), talep: talep ?? null };
 }
 
 const reasons = [
@@ -39,8 +47,20 @@ const steps = [
 ];
 
 export default function HizmetVer({ loaderData }: Route.ComponentProps) {
+  const t = loaderData.talep;
   return (
     <>
+      {t && (
+        <div className="bg-accent-500">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-ink">
+            <p><b>{t.service} · {t.city}</b> işine teklif vermek için ücretsiz hizmet veren olarak katıl. Profilin onaylanınca bu talebe ve bölgendeki diğer işlere teklif verebilirsin.</p>
+            <div className="flex flex-wrap gap-2 text-sm">
+              <Link to={`/kayit?tur=firma&hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">Ücretsiz katıl</Link>
+              <Link to={`/giris?sonra=${encodeURIComponent(`/firma/talepler/${t.id}`)}`} className="rounded-full bg-white px-4 py-2 font-semibold text-ink">Hesabım var, giriş yap</Link>
+            </div>
+          </div>
+        </div>
+      )}
       <section className="bg-ink text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>

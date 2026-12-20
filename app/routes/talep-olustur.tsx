@@ -3,9 +3,9 @@ import { Turnstile } from "~/components/Turnstile";
 import { TURNSTILE_ERROR, turnstileOk, turnstileSiteKey } from "~/lib/turnstile.server";
 import { data, Form, Link, redirect, useActionData, useNavigation } from "react-router";
 import type { Route } from "./+types/talep-olustur";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { SITE } from "~/config";
-import { districts, requestFiles, requests, users } from "~/db/schema";
+import { companies, companyServices, districts, requestFiles, requests, users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { getServiceBySlug, listCities, listSectorsWithServices } from "~/lib/catalog.server";
 import {
@@ -39,13 +39,19 @@ export async function loader({ request }: Route.LoaderArgs) {
   const slug = url.searchParams.get("hizmet");
   const user = await getUser(request);
   const userView = user ? { name: user.name, email: user.email, accountType: user.accountType } : null;
+  const firm = await preferredFirm(url.searchParams.get("firma"));
 
   if (!slug) {
     const sectors = await listSectorsWithServices();
+    const only = firm ? new Set(firm.serviceIds) : null;
     return {
       mode: "pick" as const,
       user: userView,
-      sectors: sectors.map((s) => ({ name: s.name, slug: s.slug, services: s.services.map((v) => ({ name: v.name, slug: v.slug })) })),
+      firm: firm && { title: firm.title, slug: firm.slug },
+      il: url.searchParams.get("il"),
+      sectors: sectors
+        .map((s) => ({ name: s.name, slug: s.slug, services: s.services.filter((v) => !only || only.has(v.id)).map((v) => ({ name: v.name, slug: v.slug })) }))
+        .filter((s) => s.services.length),
     };
   }
 
@@ -64,7 +70,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     districts: distRows.map((d) => [d.id, d.cityId, d.name] as [number, number, string]),
     presetCityId: cityRows.find((c) => c.slug === citySlug)?.id ?? null,
     turnstile: user ? null : turnstileSiteKey(),
+    firm: firm && { title: firm.title, slug: firm.slug },
   };
+}
+
+/** "Teklif iste" bir firmanın sayfasından geldiyse o firma (yalnızca onaylıysa). */
+async function preferredFirm(slug: string | null) {
+  if (!slug) return null;
+  const db = getDb();
+  const c = await db.select({ id: companies.id, title: companies.title, slug: companies.slug, ownerUserId: companies.ownerUserId }).from(companies).where(and(eq(companies.slug, slug), eq(companies.status, "approved"))).get();
+  if (!c) return null;
+  const svc = await db.select({ id: companyServices.serviceId }).from(companyServices).where(eq(companyServices.companyId, c.id));
+  return { ...c, serviceIds: svc.map((s) => s.id) };
 }
 
 type Errors = Partial<Record<string, string>>;
@@ -156,8 +173,6 @@ export async function action({ request }: Route.ActionArgs) {
       if (exists.length) errors.email = "Bu e-postayla zaten bir hesap var. Önce giriş yap, talebin kaybolmaz.";
     }
     newUser = { id: crypto.randomUUID(), email, name, phone: phone ? (phone.startsWith("0") ? phone : `0${phone}`) : null };
-  } else if (user.accountType === "company") {
-    errors.form = "Firma hesabıyla talep açılamaz. Hizmet almak için ayrı bir hesap aç.";
   }
 
   if (Object.keys(errors).length) return data({ errors }, 400);
@@ -185,6 +200,7 @@ export async function action({ request }: Route.ActionArgs) {
     user = { id: newUser.id, name: newUser.name, email: newUser.email, accountType: "customer", role: "user", emailVerified: false };
   }
 
+  const firm = await preferredFirm(url.searchParams.get("firma"));
   const id = crypto.randomUUID();
   const place = districtName ? `${districtName}, ${cityOk!.name}` : cityOk!.name;
   await db.insert(requests).values({
@@ -201,6 +217,7 @@ export async function action({ request }: Route.ActionArgs) {
     deadlineAt: new Date(Date.now() + OPEN_DAYS * 86400_000),
     status: user!.emailVerified ? "open" : "pending_review",
     answersJson: JSON.stringify(answers),
+    preferredCompanyId: firm && firm.ownerUserId !== user!.id ? firm.id : null,
   });
 
   for (const p of photos.slice(0, MAX_PHOTOS)) {
@@ -215,11 +232,12 @@ export async function action({ request }: Route.ActionArgs) {
 /* ------------------------------ Görünüm ------------------------------ */
 
 export default function TalepOlustur({ loaderData }: Route.ComponentProps) {
-  if (loaderData.mode === "pick") return <ServicePicker sectors={loaderData.sectors} />;
+  if (loaderData.mode === "pick") return <ServicePicker sectors={loaderData.sectors} firm={loaderData.firm} il={loaderData.il} />;
   return <Wizard {...loaderData} />;
 }
 
-function ServicePicker({ sectors }: { sectors: { name: string; slug: string; services: { name: string; slug: string }[] }[] }) {
+function ServicePicker({ sectors, firm, il }: { sectors: { name: string; slug: string; services: { name: string; slug: string }[] }[]; firm: { title: string; slug: string } | null; il: string | null }) {
+  const extra = `${firm ? `&firma=${firm.slug}` : ""}${il ? `&il=${il}` : ""}`;
   const [q, setQ] = useState("");
   const nq = normalizeTr(q);
   const list = sectors
@@ -229,6 +247,7 @@ function ServicePicker({ sectors }: { sectors: { name: string; slug: string; ser
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
       <p className="text-sm font-semibold text-brand-600">Adım 1</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Hangi hizmete ihtiyacın var?</h1>
+      {firm && <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-700">Talebin <b>{firm.title}</b>'e iletilecek. Aşağıda bu firmanın verdiği hizmetler var.</p>}
       <input
         autoFocus
         value={q}
@@ -242,7 +261,7 @@ function ServicePicker({ sectors }: { sectors: { name: string; slug: string; ser
             <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{s.name}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {s.services.map((v) => (
-                <Link key={v.slug} to={`/talep-olustur?hizmet=${v.slug}`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-brand-500 hover:bg-brand-50">
+                <Link key={v.slug} to={`/talep-olustur?hizmet=${v.slug}${extra}`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-brand-500 hover:bg-brand-50">
                   {v.name}
                 </Link>
               ))}
@@ -257,7 +276,7 @@ function ServicePicker({ sectors }: { sectors: { name: string; slug: string; ser
 
 type FormData = Extract<Route.ComponentProps["loaderData"], { mode: "form" }>;
 
-function Wizard({ user, service, sector, questions, cities, districts: dists, presetCityId, turnstile }: FormData) {
+function Wizard({ user, service, sector, questions, cities, districts: dists, presetCityId, turnstile, firm }: FormData) {
   const nav = useNavigation();
   const busy = nav.state === "submitting";
   const [actionErrors, setActionErrors] = useState<Errors>({});
@@ -407,8 +426,9 @@ function Wizard({ user, service, sector, questions, cities, districts: dists, pr
     <div className="mx-auto max-w-2xl px-4 py-8 md:py-12">
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold text-brand-700">{service.name}</span>
-        <Link to="/talep-olustur" className="text-slate-500 hover:text-brand-700">Hizmeti değiştir</Link>
+        <Link to={firm ? `/talep-olustur?firma=${firm.slug}` : "/talep-olustur"} className="text-slate-500 hover:text-brand-700">Hizmeti değiştir</Link>
       </div>
+      {firm && <p className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-700">Talebin önce <b>{firm.title}</b>'e iletilecek. Bölgendeki diğer onaylı firma ve ustalar da teklif verebilir, karşılaştırıp seçersin.</p>}
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" aria-label={`Adım ${step + 1} / ${totalSteps}`}>
         <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-500 transition-all" style={{ width: `${((step + 1) / totalSteps) * 100}%` }} />
       </div>

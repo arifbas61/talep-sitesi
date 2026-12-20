@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { data, Form, Link, redirect } from "react-router";
+import { data, Form, Link } from "react-router";
 import type { Route } from "./+types/firma-profil";
 import { and, eq } from "drizzle-orm";
 import { SITE } from "~/config";
-import { companies, companyDocuments } from "~/db/schema";
+import { companies, companyDocuments, users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
 import { listCities, listSectorsWithServices } from "~/lib/catalog.server";
@@ -25,10 +25,9 @@ export function meta() {
   return [{ title: `Firma profilim | ${SITE.name}` }, { name: "robots", content: "noindex" }];
 }
 
+/** Her üye hizmet veren profili açabilir; profil kaydedilince hesap hizmet veren moduna geçer (talepleri durur). */
 async function requireCompanyUser(request: Request) {
-  const user = await requireUser(request);
-  if (user.accountType !== "company") throw redirect("/hesabim");
-  return user;
+  return requireUser(request);
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -89,6 +88,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (dup.length && dup[0].id !== company?.id) return fail({ errors: { taxNo: "Bu vergi numarasıyla kayıtlı başka bir firma var. Destek ekibimize yaz." } });
 
     const values = { kind, title, taxNo, taxOffice, phone, website: website || null, cityId, address: address || null, foundedYear, about: about || null };
+    if (user.accountType !== "company") await db.update(users).set({ accountType: "company" }).where(eq(users.id, user.id));
     if (!company) {
       await db.insert(companies).values({ id: crypto.randomUUID(), ownerUserId: user.id, slug: await uniqueCompanySlug(title), status: "draft", ...values });
     } else {

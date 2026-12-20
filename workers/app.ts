@@ -54,7 +54,13 @@ export default {
     return r;
   },
   async scheduled(_event, env, ctx) {
-    const { runFollowupCheck } = await import("../app/lib/followup.server");
-    ctx.waitUntil(runFollowupCheck(env.SITE_URL ?? "https://birtalep.com").then((n) => console.log("takip kontrolü:", n, "talep")));
+    const { runFollowupCheck, expireRequests } = await import("../app/lib/followup.server");
+    const origin = env.SITE_URL ?? "https://birtalep.com";
+    ctx.waitUntil(
+      expireRequests(origin)
+        .then((n) => console.log("süresi dolan:", n))
+        .then(() => runFollowupCheck(origin))
+        .then((n) => console.log("takip kontrolü:", n, "talep")),
+    );
   },
 } satisfies ExportedHandler<Env>;

@@ -39,15 +39,23 @@ export async function companyMatches(companyId: string, serviceId: number, cityI
 export async function notifyNewRequest(origin: string, requestId: string) {
   const db = getDb();
   const r = await db
-    .select({ id: requests.id, serviceId: requests.serviceId, cityId: requests.cityId, status: requests.status, service: services.name, city: cities.name })
+    .select({ id: requests.id, userId: requests.userId, preferred: requests.preferredCompanyId, serviceId: requests.serviceId, cityId: requests.cityId, status: requests.status, service: services.name, city: cities.name })
     .from(requests)
     .innerJoin(services, eq(services.id, requests.serviceId))
     .innerJoin(cities, eq(cities.id, requests.cityId))
     .where(eq(requests.id, requestId))
     .get();
   if (!r || r.status !== "open") return 0;
-  const firms = (await matchingCompanies(r.serviceId, r.cityId)).slice(0, 200);
+  const firms = (await matchingCompanies(r.serviceId, r.cityId)).filter((f) => f.ownerUserId !== r.userId).slice(0, 200);
+  // Müşteri bu talebi bir firmanın sayfasından başlattıysa o firmaya özel haber ver.
+  if (r.preferred) {
+    const p = await db.select({ ownerUserId: companies.ownerUserId, status: companies.status }).from(companies).where(eq(companies.id, r.preferred)).get();
+    if (p && p.status === "approved" && p.ownerUserId !== r.userId) {
+      await notify(p.ownerUserId, "new_request", { title: `Bir müşteri senden teklif istiyor: ${r.service} (${r.city})`, text: "Müşteri bu talebi senin profilinden gönderdi. Hızlı teklif vermen işi alma şansını artırır.", url: `/firma/talepler/${r.id}` }, { email: true, origin, button: "Talebi gör, teklif ver" });
+    }
+  }
   for (const f of firms) {
+    if (f.id === r.preferred) continue;
     await notify(f.ownerUserId, "new_request", { title: `Yeni talep: ${r.service} (${r.city})`, text: "Bölgende yeni bir iş var. İlk teklifi veren sen ol.", url: `/firma/talepler/${r.id}` }, { email: true, origin, button: "Talebi gör, teklif ver" });
   }
   return firms.length;

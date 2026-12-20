@@ -43,7 +43,7 @@ export function ProviderList({ list, requestHref, narrow }: { list: ProviderCard
           )}
           <div className="mt-auto flex gap-2 pt-4 text-sm">
             <Link to={`/firma/${p.slug}`} className="rounded-full px-3 py-1.5 font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Profili gör</Link>
-            <Link to={requestHref} className="rounded-full bg-accent-500 px-3 py-1.5 font-semibold text-ink hover:brightness-95">Teklif iste</Link>
+            <Link to={`${requestHref}${requestHref.includes("?") ? "&" : "?"}firma=${p.slug}`} className="rounded-full bg-accent-500 px-3 py-1.5 font-semibold text-ink hover:brightness-95">Teklif iste</Link>
           </div>
         </li>
       ))}

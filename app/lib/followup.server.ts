@@ -62,3 +62,25 @@ export async function runFollowupCheck(origin: string) {
   }
   return list.length;
 }
+
+/** Saatlik görev: son tarihi geçen açık talepleri kapatır ve müşteriye "yenile" bağlantısı gönderir. */
+export async function expireRequests(origin: string) {
+  const db = getDb();
+  const rows = await db
+    .select({ id: requests.id, title: requests.title, userId: requests.userId, serviceSlug: services.slug, citySlug: cities.slug })
+    .from(requests)
+    .innerJoin(services, eq(services.id, requests.serviceId))
+    .innerJoin(cities, eq(cities.id, requests.cityId))
+    .where(and(eq(requests.status, "open"), lt(requests.deadlineAt, new Date())))
+    .limit(200);
+  for (const r of rows) {
+    await db.update(requests).set({ status: "expired" }).where(and(eq(requests.id, r.id), eq(requests.status, "open")));
+    await notify(
+      r.userId,
+      "request_expired",
+      { title: "Talebinin süresi doldu", text: `"${r.title}" talebinin teklif süresi bitti. Hâlâ bu işe ihtiyacın varsa tek tıkla yeniden açabilirsin.`, url: `/talep-olustur?hizmet=${r.serviceSlug}&il=${r.citySlug}` },
+      { email: true, origin, button: "Talebi yenile" },
+    );
+  }
+  return rows.length;
+}

@@ -16,6 +16,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     reviews,
     c: {
       title: c.title,
+      slug: c.slug,
       kind: c.kind,
       about: c.about,
       website: c.website,
@@ -73,7 +74,7 @@ export default function FirmaDetay({ loaderData }: Route.ComponentProps) {
             {c.ratingCount > 0 && <span className="font-semibold text-ink">★ {c.ratingAvg.toFixed(1)} ({c.ratingCount} değerlendirme)</span>}
           </div>
         </div>
-        <Link to="/talep-olustur" className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700">Teklif iste</Link>
+        <Link to={`/talep-olustur?firma=${c.slug}`} className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700">Teklif iste</Link>
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-3">

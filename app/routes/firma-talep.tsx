@@ -5,7 +5,7 @@ import { SITE } from "~/config";
 import { cities, districts, offers, requestFiles, requests, reviews, sectors, services, users } from "~/db/schema";
 import { getReviewForRequest } from "~/lib/reviews.server";
 import { getDb } from "~/lib/db.server";
-import { recordAttempt, requireUser, tooManyAttempts } from "~/lib/auth.server";
+import { getUser, recordAttempt, requireUser, tooManyAttempts } from "~/lib/auth.server";
 import { getCompanyByOwner } from "~/lib/company.server";
 import { deleteFile, fileUrl, uploadFile } from "~/lib/files.server";
 import { companyMatches, notify } from "~/lib/notify.server";
@@ -18,9 +18,12 @@ export function meta() {
 }
 
 async function load(request: Request, id: string) {
+  // Girişsiz ziyaretçi: hizmet veren olarak katılma sayfasına, talebi hatırlayarak.
+  const visitor = await getUser(request);
+  if (!visitor) throw redirect(`/hizmet-ver?talep=${encodeURIComponent(id)}`);
   const user = await requireUser(request);
   const company = await getCompanyByOwner(user.id);
-  if (!company || company.status !== "approved") throw redirect("/firma/talepler");
+  if (!company || company.status !== "approved") throw redirect(`/firma/talepler?talep=${encodeURIComponent(id)}`);
   const db = getDb();
   const row = await db
     .select({ r: requests, service: services, sector: sectors, city: cities.name, district: districts.name, customer: users })
@@ -33,8 +36,13 @@ async function load(request: Request, id: string) {
     .where(eq(requests.id, id))
     .get();
   if (!row) throw data("Talep bulunamadı", { status: 404 });
+  if (row.r.userId === user.id) throw redirect(`/taleplerim/${id}`);
   const offer = await db.select().from(offers).where(and(eq(offers.requestId, id), eq(offers.companyId, company.id))).get();
-  if (!offer && (row.r.status !== "open" || !(await companyMatches(company.id, row.r.serviceId, row.r.cityId)))) throw data("Bu talebi göremezsin", { status: 404 });
+  if (!offer) {
+    if (row.r.status !== "open") throw redirect(`/firma/talepler?kapali=${encodeURIComponent(id)}`);
+    const preferred = row.r.preferredCompanyId === company.id;
+    if (!preferred && !(await companyMatches(company.id, row.r.serviceId, row.r.cityId))) throw redirect(`/firma/talepler?uyumsuz=${encodeURIComponent(id)}`);
+  }
   return { user, company, row, offer };
 }
 

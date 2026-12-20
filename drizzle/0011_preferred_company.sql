@@ -1,0 +1,1 @@
+ALTER TABLE `requests` ADD `preferred_company_id` text;

@@ -1,8 +1,8 @@
 import { data, Form, Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/hesabim";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { SITE } from "~/config";
-import { sessions, users } from "~/db/schema";
+import { companies, requests, sessions, users } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import {
   createVerificationToken,
@@ -23,8 +23,13 @@ export function meta() {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireUser(request);
-  const rows = await getDb().select({ phone: users.phone, createdAt: users.createdAt }).from(users).where(eq(users.id, user.id));
-  return { user, phone: rows[0]?.phone ?? "" };
+  const db = getDb();
+  const [rows, comp, reqCount] = await Promise.all([
+    db.select({ phone: users.phone, createdAt: users.createdAt }).from(users).where(eq(users.id, user.id)),
+    db.select({ status: companies.status, kind: companies.kind }).from(companies).where(eq(companies.ownerUserId, user.id)).get(),
+    db.select({ n: sql<number>`count(*)` }).from(requests).where(eq(requests.userId, user.id)).get(),
+  ]);
+  return { user, phone: rows[0]?.phone ?? "", company: comp ?? null, requestCount: reqCount?.n ?? 0 };
 }
 
 function currentSessionToken(request: Request) {
@@ -78,7 +83,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Hesabim({ loaderData, actionData }: Route.ComponentProps) {
-  const { user, phone } = loaderData;
+  const { user, phone, company, requestCount } = loaderData;
   const [params] = useSearchParams();
   const welcome = params.get("hosgeldin");
   const first = user.name.split(" ")[0];
@@ -121,11 +126,20 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
         <div className="flex flex-wrap items-center justify-between gap-6 p-7 md:p-9">
           <div className="max-w-lg">
             <p className="text-sm font-semibold text-accent-500">Sıradaki adım</p>
-            <h2 className="mt-1 text-2xl font-extrabold">{isCompany ? "Firma profilini tamamla" : "İlk talebini oluştur"}</h2>
+            <h2 className="mt-1 text-2xl font-extrabold">
+              {!isCompany
+                ? requestCount ? "Taleplerini takip et" : "İlk talebini oluştur"
+                : company?.status === "approved" ? "Bölgendeki işlere teklif ver"
+                : company?.status === "pending" ? "Profilin inceleniyor"
+                : "Profilini tamamla"}
+            </h2>
             <p className="mt-2 text-white/75">
-              {isCompany
-                ? "Firma bilgilerini, hizmet verdiğin alanları ve illeri ekle. Vergi levhanı yükle; onaylanınca taleplere teklif vermeye başlarsın."
-                : "Ne yaptırmak istediğini seç, birkaç soruyu yanıtla. Bölgendeki onaylı firma ve ustalar sana teklif göndersin."}
+              {!isCompany
+                ? "Ne yaptırmak istediğini seç, birkaç soruyu yanıtla. Bölgendeki onaylı firma ve ustalar sana teklif göndersin."
+                : company?.status === "approved" ? "Hizmet verdiğin alan ve illerdeki açık talepler İş fırsatları sayfasında. Yeni talep açılınca e-postayla da haber veriyoruz."
+                : company?.status === "pending" ? "Genellikle 1 iş günü içinde sonuçlanır. Bu sırada bölgendeki açık talepleri İş fırsatları sayfasında görebilirsin."
+                : company?.kind === "individual" ? "Hizmet verdiğin alanları ve illeri ekleyip onaya gönder; onaylanınca taleplere teklif vermeye başlarsın."
+                : "Bilgilerini, hizmet verdiğin alanları ve illeri ekle. Firmaysan vergi levhanı yükle, bireysel ustaysan gerek yok. Onaylanınca teklif vermeye başlarsın."}
             </p>
           </div>
           {isCompany ? (
@@ -138,6 +152,13 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
               <Link to="/talep-olustur" className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">Talep oluştur</Link>
               <Link to="/taleplerim" className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Taleplerim</Link>
             </div>
+          )}
+        </div>
+        <div className="border-t border-white/15 px-7 py-4 text-sm text-white/80 md:px-9">
+          {isCompany ? (
+            <>Senin de yaptırmak istediğin bir iş mi var? <Link to="/talep-olustur" className="font-semibold text-accent-500 hover:underline">Talep oluştur</Link>{requestCount > 0 && <> · <Link to="/taleplerim" className="font-semibold text-accent-500 hover:underline">Taleplerim ({requestCount})</Link></>}</>
+          ) : (
+            <>Bir işte usta ya da firma mısın? Aynı hesapla <Link to="/hesabim/firma" className="font-semibold text-accent-500 hover:underline">hizmet veren olarak da katıl →</Link></>
           )}
         </div>
       </div>
