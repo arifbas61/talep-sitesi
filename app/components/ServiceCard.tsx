@@ -10,7 +10,7 @@ export function ServiceCard({ name, slug, icon, sectorName, href }: { name: stri
           <span className="text-xs text-slate-500">{sectorName}</span>
         </span>
       </Link>
-      <Link to={`/talep-olustur?hizmet=${slug}`} className="mt-auto rounded-lg bg-brand-50 py-2 text-center text-sm font-semibold text-brand-700 hover:bg-brand-600 hover:text-white">Teklif al</Link>
+      <Link to={`/talep-olustur?hizmet=${slug}`} className="mt-auto rounded-lg bg-brand-50 py-2 text-center text-sm font-semibold text-brand-700 hover:bg-brand-600 hover:text-white">Talep oluştur</Link>
     </div>
   );
 }

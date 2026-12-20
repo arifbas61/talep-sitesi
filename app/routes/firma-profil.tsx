@@ -190,7 +190,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
       <Link to="/hesabim" className="text-sm font-semibold text-brand-700 hover:underline">← Hesabım</Link>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink">Firma profilim</h1>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink">Hizmet veren profilim</h1>
 
       {/* Durum */}
       <div className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">

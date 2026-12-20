@@ -28,7 +28,7 @@ const nav = [
   { to: "/hizmetler", label: "Tüm hizmetler" },
   { to: "/firmalar", label: "Firmalar ve ustalar" },
   { to: "/nasil-calisir", label: "Nasıl çalışır?" },
-  { to: "/hizmet-ver", label: "Hizmet ver" },
+  { to: "/hizmet-ver", label: "Hizmet verenler için" },
 ];
 
 type NavSector = { name: string; slug: string; icon: string };
@@ -71,7 +71,7 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
           {user?.accountType === "company" ? (
             <Link to="/firma/talepler" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">İş fırsatları</Link>
           ) : (
-            <Link to="/talep-olustur" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">İşini yaz</Link>
+            <Link to="/talep-olustur" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">Talep oluştur</Link>
           )}
         </div>
         <button onClick={() => setOpen(!open)} className="rounded-lg p-2 text-slate-700 md:hidden" aria-label="Menüyü aç">
@@ -93,7 +93,7 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
             {user?.accountType === "company" ? (
               <Link to="/firma/talepler" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İş fırsatları</Link>
             ) : (
-              <Link to="/talep-olustur" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İşini yaz</Link>
+              <Link to="/talep-olustur" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">Talep oluştur</Link>
             )}
           </div>
         </div>

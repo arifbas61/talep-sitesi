@@ -58,7 +58,7 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
   const pending = me?.status === "pending";
   // Ana düğme ve hizmet bağlantıları kişinin durumuna göre
   const main = !me
-    ? { to: "/kayit?tur=firma", label: "Ücretsiz üye ol" }
+    ? { to: "/kayit?tur=firma", label: "Hizmet veren olarak ücretsiz katıl" }
     : approved
       ? { to: "/firma/talepler", label: "İş fırsatlarına git" }
       : pending
@@ -76,7 +76,7 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
                 <Link to={approved ? `/firma/talepler/${t.id}` : `/hesabim/firma?hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">{approved ? "Talebe git" : "Profilimi tamamla"}</Link>
               ) : (
                 <>
-                  <Link to={`/kayit?tur=firma&hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">Ücretsiz katıl</Link>
+                  <Link to={`/kayit?tur=firma&hizmet=${t.serviceSlug}`} className="rounded-full bg-ink px-4 py-2 font-semibold text-white">Hizmet veren olarak katıl</Link>
                   <Link to={`/giris?sonra=${encodeURIComponent(`/firma/talepler/${t.id}`)}`} className="rounded-full bg-white px-4 py-2 font-semibold text-ink">Hesabım var, giriş yap</Link>
                 </>
               )}
@@ -89,10 +89,10 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-brand-500">Ustalar ve firmalar için</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-5xl">İşini iyi yapıyorsan, müşteri bizden</h1>
-            <p className="mt-5 text-lg text-white/70">İşini yazmış müşteriler seni bekliyor. Kayıt ücretsiz, teklif vermek ücretsiz.</p>
+            <p className="mt-5 text-lg text-white/70">Talep oluşturmuş müşteriler seni bekliyor. Kayıt ücretsiz, teklif vermek ücretsiz.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to={main.to} className="rounded-lg bg-white px-6 py-3 font-semibold text-brand-900 hover:bg-brand-50">{main.label}</Link>
-              {!me && <Link to="/giris" className="rounded-lg px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Hesabım var</Link>}
+              {!me && <Link to="/giris" className="rounded-lg px-6 py-3 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Hesabım var, giriş yap</Link>}
             </div>
           </div>
           <div className="rounded-3xl bg-white/10 p-6">
@@ -131,7 +131,7 @@ export default function HizmetVer({ loaderData }: Route.ComponentProps) {
             ))}
           </ol>
           <div className="mt-10 text-center">
-            <Link to={main.to} className="inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700">{me ? main.label : "Hemen ücretsiz katıl"}</Link>
+            <Link to={main.to} className="inline-block rounded-lg bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700">{main.label}</Link>
           </div>
         </div>
       </section>

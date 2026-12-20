@@ -26,7 +26,7 @@ export async function loader() {
 
 
 const customerSteps = [
-  { n: "1", t: "İşini yaz", d: "Hizmeti seç, birkaç kısa soruyu cevapla. İki dakika sürmez." },
+  { n: "1", t: "Talep oluştur", d: "Hizmeti seç, birkaç kısa soruyu cevapla. İki dakika sürmez." },
   { n: "2", t: "Teklifler gelsin", d: "Bölgendeki onaylı firma ve ustalar fiyatını, süresini ve notunu yazıp gönderir." },
   { n: "3", t: "Gönlüne göreni seç", d: "Fiyata, yorumlara bak, sorularını mesajla sor. Beğendiğini seç, işin başlasın." },
 ];
@@ -105,7 +105,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Son talepler</h2>
-              <p className="mt-2 text-ink/60">Şu an birtalep'te açılan işler. Kişisel bilgiler gizli, detayları onaylı firmalar görür.</p>
+              <p className="mt-2 text-ink/60">Şu an birtalep'te açılan işler. Kişisel bilgiler gizli, detayları yalnızca onaylı hizmet verenler görür.</p>
             </div>
             <Link to="/son-talepler" className="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700">Tümünü gör →</Link>
           </div>
@@ -173,7 +173,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <p className="text-sm font-bold uppercase tracking-wider text-accent-500">Ustalar ve firmalar için</p>
             <h2 className="mt-3 text-3xl font-extrabold">İşini iyi yapıyorsan, müşteri bizden</h2>
             <p className="mt-4 text-white/70">Firmanı ücretsiz kaydet, hizmet verdiğin alanları ve illeri seç. Uygun iş gelince teklif başına ücret ödemeden fiyat ver.</p>
-            <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Hizmet ver, iş al</Link>
+            <Link to="/hizmet-ver" className="mt-6 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-brand-900 hover:bg-brand-50">Hizmet veren olarak katıl</Link>
           </div>
           <ul className="space-y-4">
             {companyPerks.map((p) => (

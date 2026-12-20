@@ -93,7 +93,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 const types = [
-  { v: "customer", t: "Hizmet almak istiyorum", d: "İşimi yazıp teklif toplayacağım", icon: "📝" },
+  { v: "customer", t: "Hizmet almak istiyorum", d: "Talep oluşturup teklif toplayacağım", icon: "📝" },
   { v: "company", t: "Hizmet veriyorum", d: "Firmam ya da kendi adıma teklif vereceğim", icon: "🧰" },
 ] as const;
 

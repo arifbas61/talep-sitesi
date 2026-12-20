@@ -12,7 +12,7 @@ export function ServiceSearch({ defaultValue = "", size = "lg" }: { defaultValue
         placeholder="Ne yaptırmak istiyorsun? Örn: boya badana, nakliyat"
         className={`min-w-0 flex-1 rounded-xl px-4 text-slate-900 outline-none placeholder:text-slate-400 ${big ? "py-3 text-base" : "py-2 text-sm"}`}
       />
-      <button className={`rounded-xl bg-brand-600 font-bold text-white hover:bg-brand-700 ${big ? "px-6" : "px-4 text-sm"}`}>Bul</button>
+      <button className={`rounded-xl bg-brand-600 font-bold text-white hover:bg-brand-700 ${big ? "px-6" : "px-4 text-sm"}`}>Ara</button>
     </Form>
   );
 }

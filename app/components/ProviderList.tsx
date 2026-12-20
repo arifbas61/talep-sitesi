@@ -43,7 +43,7 @@ export function ProviderList({ list, requestHref, narrow }: { list: ProviderCard
           )}
           <div className="mt-auto flex gap-2 pt-4 text-sm">
             <Link to={`/firma/${p.slug}`} className="rounded-full px-3 py-1.5 font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Profili gör</Link>
-            <Link to={`${requestHref}${requestHref.includes("?") ? "&" : "?"}firma=${p.slug}`} className="rounded-full bg-accent-500 px-3 py-1.5 font-semibold text-ink hover:brightness-95">Teklif iste</Link>
+            <Link to={`${requestHref}${requestHref.includes("?") ? "&" : "?"}firma=${p.slug}`} className="rounded-full bg-accent-500 px-3 py-1.5 font-semibold text-ink hover:brightness-95">Bu firmadan teklif al</Link>
           </div>
         </li>
       ))}
@@ -56,10 +56,17 @@ export function ProviderEmpty({ what, requestHref, joinHref }: { what: string; r
   return (
     <div className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70">
       <p className="font-bold text-ink">{what} için onaylı firma ve ustalar yeni yeni katılıyor.</p>
-      <p className="mt-1 text-slate-600">İşini şimdi yaz: bölgene katılan firma ve ustalar talebini görüp sana teklif göndersin. Ekibimiz de senin için bu işi yapanlara ulaşıyor.</p>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <Link to={requestHref} className="rounded-full bg-accent-500 px-4 py-2 font-semibold text-ink hover:brightness-95">İşini yaz, teklif al</Link>
-        <Link to={joinHref} className="rounded-full px-4 py-2 font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Bu işi yapıyorum, katılmak istiyorum</Link>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-accent-500/15 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-ink/70">Hizmet alacaksan</p>
+          <p className="mt-1 text-sm text-slate-700">Talebini şimdi oluştur. Bölgene katılan firma ve ustalar görüp teklif göndersin, ekibimiz de senin için bu işi yapanlara ulaşsın.</p>
+          <Link to={requestHref} className="mt-3 inline-block rounded-full bg-accent-500 px-4 py-2 text-sm font-semibold text-ink hover:brightness-95">Talep oluştur</Link>
+        </div>
+        <div className="rounded-2xl bg-brand-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Bu hizmeti veriyorsan</p>
+          <p className="mt-1 text-sm text-slate-700">Usta ya da firma olarak ücretsiz katıl, bu alandaki taleplere ilk sen teklif ver.</p>
+          <Link to={joinHref} className="mt-3 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Hizmet veren olarak katıl</Link>
+        </div>
       </div>
     </div>
   );

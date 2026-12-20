@@ -131,7 +131,7 @@ export default function GeriBildirim({ loaderData, actionData }: Route.Component
         <input type="hidden" name="role" value={role} />
 
         <div className="grid grid-cols-2 gap-3">
-          {([["customer", "Hizmet alan olarak denedim"], ["company", "Firma olarak denedim"]] as const).map(([v, t]) => (
+          {([["customer", "Hizmet alan olarak denedim"], ["company", "Hizmet veren (usta / firma) olarak denedim"]] as const).map(([v, t]) => (
             <button key={v} type="button" onClick={() => setRole(v)} className={`rounded-2xl border-2 p-4 text-left text-sm font-bold ${role === v ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700"}`}>
               {t}
             </button>

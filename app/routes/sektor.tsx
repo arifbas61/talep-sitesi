@@ -37,7 +37,7 @@ export default function Sektor({ loaderData }: Route.ComponentProps) {
         {sector.services.map((s) => (
           <Link key={s.id} to={`/hizmet/${s.slug}`} className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-4 transition hover:border-brand-500 hover:shadow-sm">
             <span className="font-medium text-slate-800 group-hover:text-brand-700">{s.name}</span>
-            <span className="text-sm font-semibold text-brand-600 opacity-0 transition group-hover:opacity-100">Teklif al →</span>
+            <span className="text-sm font-semibold text-brand-600 opacity-0 transition group-hover:opacity-100">İncele →</span>
           </Link>
         ))}
       </div>

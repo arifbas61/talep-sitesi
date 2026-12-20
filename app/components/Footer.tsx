@@ -24,19 +24,19 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
           </ul>
         </div>
         <div>
-          <p className="font-semibold text-white">Firmalar</p>
+          <p className="font-semibold text-white">Hizmet verenler için</p>
           <ul className="mt-3 space-y-2 text-white/60">
             {user?.accountType === "company" ? (
               <>
                 <li><Link to="/firma/talepler">İş fırsatları</Link></li>
-                <li><Link to="/hesabim/firma">Firma profilim</Link></li>
+                <li><Link to="/hesabim/firma">Hizmet veren profilim</Link></li>
               </>
             ) : user ? (
               <li><Link to="/hesabim/firma">Hizmet veren olarak katıl</Link></li>
             ) : (
               <>
                 <li><Link to="/hizmet-ver">Hizmet veren olarak katıl</Link></li>
-                <li><Link to="/giris">Firma girişi</Link></li>
+                <li><Link to="/giris">Giriş yap</Link></li>
               </>
             )}
           </ul>

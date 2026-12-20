@@ -32,17 +32,17 @@ export default function SonTalepler({ loaderData }: Route.ComponentProps) {
         ) : (
           <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-ink/5">
             <p className="text-lg font-bold text-ink">İlk talebi sen aç</p>
-            <p className="mt-1 text-slate-600">Henüz yeni talep yok. İşini yaz, bölgendeki firmalar sana teklif göndersin.</p>
-            <Link to="/talep-olustur" className="mt-4 inline-block rounded-full bg-brand-600 px-6 py-3 font-semibold text-white">İşini yaz</Link>
+            <p className="mt-1 text-slate-600">Henüz yeni talep yok. Talep oluştur, bölgendeki firmalar sana teklif göndersin.</p>
+            <Link to="/talep-olustur" className="mt-4 inline-block rounded-full bg-brand-600 px-6 py-3 font-semibold text-white">Talep oluştur</Link>
           </div>
         )}
       </div>
       <div className="mt-10 rounded-3xl bg-ink p-6 text-white md:flex md:items-center md:justify-between">
         <div>
-          <p className="text-lg font-bold">Firman mı var?</p>
+          <p className="text-lg font-bold">Bu işleri sen mi yapıyorsun?</p>
           <p className="text-white/70">Ücretsiz kaydol, belgelerini yükle, bölgendeki taleplere teklif ver.</p>
         </div>
-        <Link to="/hizmet-ver" className="mt-4 inline-block rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink md:mt-0">Hizmet ver</Link>
+        <Link to="/hizmet-ver" className="mt-4 inline-block rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink md:mt-0">Hizmet veren olarak katıl</Link>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 const faq = (n: string) => [
-  { q: `${n} için teklif almak ücretli mi?`, a: "Hayır. İşini yazmak ve teklif almak tamamen ücretsiz, hiçbir teklifi kabul etmek zorunda değilsin." },
+  { q: `${n} için teklif almak ücretli mi?`, a: "Hayır. Talep oluşturmak ve teklif almak tamamen ücretsiz, hiçbir teklifi kabul etmek zorunda değilsin." },
   { q: "Kaç teklif gelir?", a: "Bölgende bu işi yapan onaylı firma ve usta sayısına göre değişir. Hedefimiz 24 saatte en az 3 teklif." },
   { q: "Numaram kimlerle paylaşılır?", a: "Telefonun ve e-postan yalnızca seçtiğin firmaya açılır. Diğerleriyle site içinden yazışırsın." },
 ];
@@ -96,13 +96,13 @@ export default function Hizmet({ loaderData }: Route.ComponentProps) {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-lg font-semibold text-slate-900">İşini yaz, teklifler gelsin</p>
+            <p className="text-lg font-semibold text-slate-900">Talep oluştur, teklifler gelsin</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               <li>✓ 2 dakikada biter</li>
               <li>✓ Sadece onaylı firma ve ustalar</li>
               <li>✓ Zorunluluk yok, sen seç</li>
             </ul>
-            <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">İşini yaz</Link>
+            <Link to={`/talep-olustur?hizmet=${service.slug}`} className="mt-6 block rounded-lg bg-brand-600 py-3 text-center font-semibold text-white hover:bg-brand-700">Talep oluştur</Link>
                       </div>
         </aside>
       </div>
@@ -137,7 +137,7 @@ function RehberBlok({ rehber, hizmet, slug }: { rehber: NonNullable<ReturnType<t
         <ol className="mt-4 list-decimal space-y-2 pl-5 text-slate-700">
           {rehber.sorulacaklar.map((q) => <li key={q}>{q}</li>)}
         </ol>
-        <Link to={`/talep-olustur?hizmet=${slug}`} className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700">Talebini oluştur, teklifleri karşılaştır</Link>
+        <Link to={`/talep-olustur?hizmet=${slug}`} className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700">Talep oluştur, teklifleri karşılaştır</Link>
       </section>
     </article>
   );
