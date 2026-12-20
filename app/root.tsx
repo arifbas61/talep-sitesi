@@ -18,6 +18,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="facebook-domain-verification" content="u88z5srgzk34yeanyogc16ep9nats6" />
         <Meta />
         <Links />
       </head>
