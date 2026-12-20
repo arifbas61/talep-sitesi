@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { data, Form, Link } from "react-router";
 import type { Route } from "./+types/firma-profil";
 import { and, eq } from "drizzle-orm";
@@ -165,6 +165,10 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
   const errs = (r?.intent === "bilgiler" && r.errors) || {};
   const st = STATUS[company?.status ?? "none"];
   const locked = company?.status === "pending" || company?.status === "suspended";
+  // Onaya gönder en altta; sonuç mesajı en üstte görünsün diye sayfa başına kaydır.
+  useEffect(() => {
+    if (r?.intent === "onaya-gonder" && r.ok) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [r]);
   const [kind, setKind] = useState<"business" | "individual">(company?.kind ?? "business");
   const biz = kind === "business";
   const steps = biz ? ["Firma bilgileri", "Hizmet alanları", "Hizmet verilen iller", "Vergi levhası"] : ["Firma bilgileri", "Hizmet alanları", "Hizmet verilen iller"];
@@ -202,27 +206,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
           )}
         </div>
         {!locked && company?.status !== "approved" && (
-          <div className="mt-5 border-t border-slate-100 pt-5">
-            <ol className={`grid gap-2 text-sm ${steps.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
-              {steps.map((s, i) => {
-                const done = !missing.includes(s);
-                return (
-                  <li key={s} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${done ? "bg-emerald-50 text-emerald-800" : "bg-slate-50 text-slate-500"}`}>
-                    <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${done ? "bg-emerald-600 text-white" : "bg-slate-200"}`}>{done ? "✓" : i + 1}</span>
-                    {stepLabel(s)}
-                  </li>
-                );
-              })}
-            </ol>
-            <Form method="post" className="mt-4 space-y-3">
-              <input type="hidden" name="intent" value="onaya-gonder" />
-              {r?.intent === "onaya-gonder" && r.error && <Alert>{r.error}</Alert>}
-              <button disabled={missing.length > 0} className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40">
-                Onaya gönder
-              </button>
-              {missing.length > 0 && <span className="ml-3 text-sm text-slate-500">Önce eksikleri tamamla.</span>}
-            </Form>
-          </div>
+          <p className="mt-4 text-sm text-slate-500">Aşağıdaki adımları tamamla, sonra sayfanın en altından <a href="#onaya-gonder" className="font-semibold text-brand-700 hover:underline">onaya gönder ↓</a></p>
         )}
       </div>
 
@@ -248,6 +232,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
                 ))}
               </div>
             </fieldset>
+
             <div className="md:col-span-2">
               <Field key={kind} label={biz ? "Firma unvanı" : "Profilinde görünecek ad"} name="title" defaultValue={company?.title} error={errs.title} hint={biz ? "Vergi levhasındaki unvan. Şahıs firmasıysan adın soyadın." : "Örneğin \"Ahmet Usta\" ya da adın soyadın."} required />
             </div>
@@ -372,6 +357,31 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
           </div>
         </section>
       </fieldset>
+
+      {!locked && company?.status !== "approved" && (
+        <section id="onaya-gonder" className="mt-6 scroll-mt-24 rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">
+          <h2 className="mb-4 text-lg font-bold text-ink">Son adım: onaya gönder</h2>
+          <ol className={`grid gap-2 text-sm ${steps.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+            {steps.map((s, i) => {
+              const done = !missing.includes(s);
+              return (
+                <li key={s} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${done ? "bg-emerald-50 text-emerald-800" : "bg-slate-50 text-slate-500"}`}>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${done ? "bg-emerald-600 text-white" : "bg-slate-200"}`}>{done ? "✓" : i + 1}</span>
+                  {stepLabel(s)}
+                </li>
+              );
+            })}
+          </ol>
+          <Form method="post" className="mt-4 space-y-3">
+            <input type="hidden" name="intent" value="onaya-gonder" />
+            {r?.intent === "onaya-gonder" && r.error && <Alert>{r.error}</Alert>}
+            <button disabled={missing.length > 0} className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40">
+              Onaya gönder
+            </button>
+            {missing.length > 0 && <span className="ml-3 text-sm text-slate-500">Önce eksikleri tamamla.</span>}
+          </Form>
+        </section>
+      )}
     </div>
   );
 }
