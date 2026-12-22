@@ -112,7 +112,7 @@ export default function YonetimDavetler({ loaderData: d, actionData }: Route.Com
         {d.list.map((r) => (
           <article key={r.id} className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/70">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <p className="font-bold text-ink">{r.name}</p>
                 <p className="text-sm text-slate-500">{r.serviceText} · {r.cityText}{r.source ? ` · ${r.source}` : ""}</p>
                 {r.phone && (
@@ -139,7 +139,7 @@ export default function YonetimDavetler({ loaderData: d, actionData }: Route.Com
             <Form method="post" className="mt-2" onSubmit={(e) => { if (!confirm("Bu kayıt silinsin mi?")) e.preventDefault(); }}>
               <input type="hidden" name="intent" value="delete" />
               <input type="hidden" name="id" value={r.id} />
-              <button className="text-xs font-semibold text-red-700 hover:underline">Sil</button>
+              <button className="py-2 text-xs font-semibold text-red-700 hover:underline">Sil</button>
             </Form>
           </article>
         ))}

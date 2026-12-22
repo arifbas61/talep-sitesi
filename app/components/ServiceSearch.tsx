@@ -9,10 +9,10 @@ export function ServiceSearch({ defaultValue = "", size = "lg" }: { defaultValue
         id="q"
         name="q"
         defaultValue={defaultValue}
-        placeholder="Ne yaptırmak istiyorsun? Örn: boya badana, nakliyat"
-        className={`min-w-0 flex-1 rounded-xl px-4 text-slate-900 outline-none placeholder:text-slate-400 ${big ? "py-3 text-base" : "py-2 text-sm"}`}
+        placeholder="Örn: boya badana, nakliyat"
+        className={`min-w-0 flex-1 rounded-xl px-3 text-slate-900 sm:px-4 outline-none placeholder:text-slate-400 ${big ? "py-3 text-base" : "py-2 text-sm"}`}
       />
-      <button className={`rounded-xl bg-brand-600 font-bold text-white hover:bg-brand-700 ${big ? "px-6" : "px-4 text-sm"}`}>Ara</button>
+      <button className={`rounded-xl bg-brand-600 font-bold text-white hover:bg-brand-700 ${big ? "px-5 sm:px-6" : "px-4 text-sm"}`}>Ara</button>
     </Form>
   );
 }

@@ -23,6 +23,7 @@ import {
 } from "~/lib/auth.server";
 import { sendVerifyEmail } from "~/lib/email.server";
 import { Alert, AuthCard, Field, SubmitButton } from "~/components/Form";
+import { pageUrl } from "~/lib/page-url";
 import { SocialLogin } from "~/components/SocialLogin";
 import { enabledProviders } from "~/lib/oauth.server";
 
@@ -92,7 +93,7 @@ export async function action({ request }: Route.ActionArgs) {
   const cookie = await createSession(request, id);
   const next = accountType === "company" ? "/hesabim?hosgeldin=firma" : safeRedirect(form.get("sonra"), "/hesabim?hosgeldin=1");
   const eventId = `kayit-${id}`;
-  await sendMetaEvent(request, { name: "CompleteRegistration", eventId, email, sourceUrl: request.url, customData: { content_name: accountType === "company" ? "hizmet veren" : "hizmet alan" } });
+  await sendMetaEvent(request, { name: "CompleteRegistration", eventId, email, sourceUrl: pageUrl(request).href, customData: { content_name: accountType === "company" ? "hizmet veren" : "hizmet alan" } });
   return redirect(next.includes("hosgeldin=") ? withEvent(next, eventId) : next, { headers: { "Set-Cookie": cookie } });
 }
 

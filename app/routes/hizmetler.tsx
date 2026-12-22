@@ -51,9 +51,9 @@ export default function Hizmetler({ loaderData }: Route.ComponentProps) {
               <Link to={`/sektor/${s.slug}`} className="flex items-center gap-2 text-lg font-semibold text-slate-900 hover:text-brand-700">
                 <span className="text-xl">{s.icon}</span>{s.name}
               </Link>
-              <ul className="mt-3 space-y-1.5 border-l border-slate-200 pl-4">
+              <ul className="mt-3 border-l md:space-y-1.5 border-slate-200 pl-4">
                 {s.services.map((v) => (
-                  <li key={v.id}><Link to={`/hizmet/${v.slug}`} className="text-slate-600 hover:text-brand-700">{v.name}</Link></li>
+                  <li key={v.id}><Link to={`/hizmet/${v.slug}`} className="block py-1.5 text-slate-600 hover:text-brand-700 md:inline md:py-0">{v.name}</Link></li>
                 ))}
               </ul>
             </section>

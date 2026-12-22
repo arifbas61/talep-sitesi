@@ -202,7 +202,7 @@ export default function TalepDetay({ loaderData, actionData }: Route.ComponentPr
               <button className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-white">Talebi kapat</button>
             </Form>
           )}
-          <Link to={`/talep-olustur?hizmet=${r.serviceSlug}`} className="block text-center text-sm font-semibold text-brand-700 hover:underline">Benzer bir talep daha oluştur</Link>
+          <Link to={`/talep-olustur?hizmet=${r.serviceSlug}`} className="block py-2 text-center text-sm font-semibold text-brand-700 hover:underline">Benzer bir talep daha oluştur</Link>
         </aside>
       </div>
     </div>
@@ -224,7 +224,7 @@ function Offers({ list, requestId, canAccept }: { list: OfferView[]; requestId: 
           <article key={o.id} className={`rounded-3xl bg-white p-6 ring-1 ${o.status === "accepted" ? "ring-2 ring-emerald-400" : "ring-slate-200/70"}`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                {o.company.logo ? <img src={o.company.logo} alt="" className="h-12 w-12 rounded-xl object-cover ring-1 ring-slate-200" /> : <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-100 font-bold text-brand-700">{o.company.title.charAt(0)}</span>}
+                {o.company.logo ? <img src={o.company.logo} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-100 font-bold text-brand-700">{o.company.title.charAt(0)}</span>}
                 <div>
                   <Link to={`/firma/${o.company.slug}`} target="_blank" className="font-bold text-ink hover:underline">{o.company.title}</Link>
                   <p className="text-xs text-slate-500">
@@ -234,7 +234,7 @@ function Offers({ list, requestId, canAccept }: { list: OfferView[]; requestId: 
                   </p>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="text-2xl font-extrabold text-ink">{tl(o.price)}</p>
                 <p className="text-xs text-slate-500">{o.vatIncluded ? "KDV dahil" : "KDV hariç"}{o.deliveryDays != null && ` · ${o.deliveryDays} günde`}</p>
                 {o.price === min && list.length > 1 && <span className="mt-1 inline-block rounded-full bg-accent-500/25 px-2.5 py-0.5 text-xs font-semibold text-ink">En uygun fiyat</span>}
@@ -309,9 +309,9 @@ function StarPicker() {
   const labels = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Çok iyi"];
   return (
     <div className="mt-2 flex items-center gap-3">
-      <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+      <div className="flex gap-1 *:grid *:h-11 *:w-10 *:place-items-center" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`cursor-pointer text-4xl leading-none transition ${n <= shown ? "text-accent-500" : "text-white/30"}`} onMouseEnter={() => setHover(n)}>
+          <label key={n} className={`relative cursor-pointer text-4xl leading-none transition ${n <= shown ? "text-accent-500" : "text-white/30"}`} onMouseEnter={() => setHover(n)}>
             <input type="radio" name="rating" value={n} required className="sr-only" checked={value === n} onChange={() => setValue(n)} />
             <span aria-hidden>★</span>
             <span className="sr-only">{n} yıldız</span>

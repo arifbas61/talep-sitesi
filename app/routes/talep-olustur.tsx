@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Turnstile } from "~/components/Turnstile";
 import { TURNSTILE_ERROR, turnstileOk, turnstileSiteKey } from "~/lib/turnstile.server";
-import { data, Form, Link, redirect, useActionData, useNavigation } from "react-router";
+import { data, Form, Link, redirect, useActionData, useLocation, useNavigation } from "react-router";
 import type { Route } from "./+types/talep-olustur";
 import { and, asc, eq } from "drizzle-orm";
 import { SITE } from "~/config";
@@ -26,6 +26,7 @@ import { sendMetaEvent } from "~/lib/meta.server";
 import { withEvent } from "~/lib/meta";
 import { normalizeTr } from "~/lib/catalog";
 import { descriptionProblem, questionsFor, wizardLabels, WHEN_OPTIONS, type Question } from "~/lib/questions";
+import { pageUrl } from "~/lib/page-url";
 import { Alert } from "~/components/Form";
 
 const MAX_PHOTOS = 5;
@@ -229,7 +230,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (user!.emailVerified) await notifyNewRequest(url.origin, id);
   const eventId = `talep-${id}`;
-  await sendMetaEvent(request, { name: "Lead", eventId, email: user!.email, sourceUrl: url.href, customData: { content_name: found.service.slug } });
+  await sendMetaEvent(request, { name: "Lead", eventId, email: user!.email, sourceUrl: pageUrl(request).href, customData: { content_name: found.service.slug } });
   return redirect(withEvent(`/taleplerim/${id}?yeni=1`, eventId), cookie ? { headers: { "Set-Cookie": cookie } } : undefined);
 }
 
@@ -537,13 +538,14 @@ function FinalStep({ user, errors, summary, description }: { user: FormData["use
 }
 
 function GuestFields({ errors }: { errors: Errors }) {
+  const location = useLocation();
   const input = "w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
   const err = (k: string) => errors[k] && <p className="mt-1.5 text-sm text-red-600">{errors[k]}</p>;
   return (
     <div className="space-y-4">
       <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">Adın soyadın</span><input name="name" autoComplete="name" className={input} />{err("name")}</label>
       <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">E-posta</span><input name="email" type="email" autoComplete="email" className={input} />{err("email")}
-        {errors.email?.includes("giriş") && <Link to={`/giris?sonra=${encodeURIComponent(typeof window !== "undefined" ? location.pathname + location.search : "/")}`} className="mt-1 inline-block text-sm font-semibold text-brand-700 hover:underline">Giriş yap →</Link>}
+        {errors.email?.includes("giriş") && <Link to={`/giris?sonra=${encodeURIComponent(location.pathname + location.search)}`} className="mt-1 inline-block text-sm font-semibold text-brand-700 hover:underline">Giriş yap →</Link>}
       </label>
       <label className="block"><span className="mb-1.5 block text-sm font-semibold text-slate-700">Cep telefonu <span className="font-normal text-slate-400">(isteğe bağlı)</span></span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" className={input} />{err("phone")}
         <span className="mt-1 block text-xs text-slate-500">Numaran firmalara gösterilmez; yalnızca kabul ettiğin firmayla paylaşılır.</span></label>
@@ -558,7 +560,7 @@ function GuestFields({ errors }: { errors: Errors }) {
         <input type="checkbox" name="marketing" className="mt-0.5 h-4 w-4 accent-brand-600" />
         <span className="text-slate-600">Kampanyalardan e-postayla haberdar olmak istiyorum. (İsteğe bağlı)</span>
       </label>
-      <p className="text-sm text-slate-500">Zaten üye misin? <Link to={`/giris?sonra=${encodeURIComponent(typeof window !== "undefined" ? location.pathname + location.search : "/")}`} className="font-semibold text-brand-700 hover:underline">Giriş yap</Link>, yazdıkların kaybolmaz.</p>
+      <p className="text-sm text-slate-500">Zaten üye misin? <Link to={`/giris?sonra=${encodeURIComponent(location.pathname + location.search)}`} className="font-semibold text-brand-700 hover:underline">Giriş yap</Link>, yazdıkların kaybolmaz.</p>
     </div>
   );
 }

@@ -269,7 +269,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
               <h2 className="text-lg font-bold text-ink">2. Hangi işleri yapıyorsun?</h2>
               <p className="mt-1 text-sm text-slate-500">Seçtiğin hizmetlerde yeni talep açılınca haber vereceğiz. {svc.size} seçili.</p>
             </div>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hizmet ara…" className="rounded-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-brand-500" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hizmet ara…" className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm outline-none sm:w-auto focus:border-brand-500" />
           </div>
           <Form method="post" className="mt-5">
             <input type="hidden" name="intent" value="hizmetler" />
@@ -287,7 +287,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
                         const on = svc.has(v.id);
                         return (
                           <button type="button" key={v.id} onClick={() => setSvc(toggle(svc, v.id))} aria-pressed={on}
-                            className={`rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition ${on ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-slate-700 ring-slate-200 hover:ring-slate-300"}`}>
+                            className={`rounded-full px-3 py-2 text-sm font-medium ring-1 md:py-1.5 transition ${on ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-slate-700 ring-slate-200 hover:ring-slate-300"}`}>
                             {on ? "✓ " : ""}{v.name}
                           </button>
                         );
@@ -315,7 +315,7 @@ export default function FirmaProfil({ loaderData, actionData }: Route.ComponentP
             </div>
             <div className="grid max-h-72 grid-cols-2 gap-1 overflow-y-auto pr-2 sm:grid-cols-3 md:grid-cols-4">
               {cities.map((c) => (
-                <label key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
+                <label key={c.id} className="flex items-center gap-2 rounded-lg px-1 py-2 text-sm hover:bg-slate-50 md:px-2 md:py-1.5">
                   <input type="checkbox" checked={cty.has(c.id)} onChange={() => setCty(toggle(cty, c.id))} className="h-4 w-4 accent-brand-600" />
                   {c.name}
                 </label>

@@ -9,6 +9,7 @@ import { recordAttempt, requireUser, tooManyAttempts } from "~/lib/auth.server";
 import { getCompanyByOwner } from "~/lib/company.server";
 import { notify, recentUnread } from "~/lib/notify.server";
 import { hasContactInfo } from "~/lib/offer-format";
+import { pageUrl } from "~/lib/page-url";
 import { Alert } from "~/components/Form";
 
 export function meta() {
@@ -73,44 +74,44 @@ export async function action({ request, params }: Route.ActionArgs) {
   // Aynı yazışmadan 15 dakika içinde okunmamış bildirim varsa tekrar e-posta atma.
   const quiet = await recentUnread(to, "message", url, 15);
   await notify(to, "message", { title: `Yeni mesaj: ${side === "customer" ? "müşteriden" : company.title}`, text: body.slice(0, 160), url }, { email: !quiet, origin: new URL(request.url).origin, button: "Mesajı oku ve cevapla" });
-  return redirect(new URL(request.url).pathname);
+  return redirect(pageUrl(request).pathname);
 }
 
 export default function Mesaj({ loaderData: d, actionData }: Route.ComponentProps) {
   const nav = useNavigation();
   const formRef = useRef<HTMLFormElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (nav.state === "idle") formRef.current?.reset();
-    endRef.current?.scrollIntoView();
+    // Yalnızca yazışma kutusunu en alta kaydır; sayfanın kendisi yerinden oynamasın.
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [nav.state, d.list.length]);
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
       <Link to={d.backUrl} className="text-sm text-slate-500 hover:text-brand-700">← Talebe dön</Link>
       <div className="mt-3 rounded-3xl bg-white ring-1 ring-slate-200/70">
-        <div className="border-b border-slate-100 px-6 py-4">
+        <div className="border-b border-slate-100 px-4 py-4 md:px-6">
           <p className="font-bold text-ink">{d.other}</p>
           <p className="text-xs text-slate-500">{d.service}{d.accepted ? " · Teklif kabul edildi" : ""}</p>
         </div>
-        <div className="max-h-[55vh] min-h-[260px] space-y-3 overflow-y-auto bg-cream/60 px-4 py-5 md:px-6">
+        <div ref={listRef} className="max-h-[55vh] min-h-[260px] space-y-3 overflow-y-auto bg-cream/60 px-4 py-5 md:px-6">
           {d.list.length === 0 && <p className="py-10 text-center text-sm text-slate-500">Henüz mesaj yok. Sorunu sor, detayları netleştir.</p>}
           {d.list.map((m) => (
             <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${m.mine ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md bg-white text-ink ring-1 ring-slate-200"}`}>
-                <p className="whitespace-pre-line">{m.body}</p>
+                <p className="whitespace-pre-line [overflow-wrap:anywhere]">{m.body}</p>
                 <p className={`mt-1 text-[11px] ${m.mine ? "text-white/70" : "text-slate-400"}`}>
                   {new Date(m.at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{m.mine && (m.read ? " · Okundu" : "")}
                 </p>
               </div>
             </div>
           ))}
-          <div ref={endRef} />
         </div>
         {d.closed ? (
           <p className="px-6 py-4 text-sm text-slate-500">Bu yazışma kapandı.</p>
         ) : (
-          <Form ref={formRef} method="post" className="flex items-end gap-3 border-t border-slate-100 p-4">
-            <textarea name="body" rows={2} required maxLength={2000} placeholder="Mesajını yaz…" className="flex-1 resize-none rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100" />
+          <Form ref={formRef} method="post" className="flex items-end gap-2 border-t sm:gap-3 border-slate-100 p-4">
+            <textarea name="body" rows={2} required maxLength={2000} placeholder="Mesajını yaz…" className="min-w-0 flex-1 resize-none rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100" />
             <button disabled={nav.state !== "idle"} className="rounded-full bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">Gönder</button>
           </Form>
         )}
