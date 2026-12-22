@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { CONSENT_COOKIE, CONSENT_KEY, META_PIXEL_ID } from "~/lib/meta";
+import { CONSENT_COOKIE, CONSENT_KEY, GOOGLE_TAG_ID, META_PIXEL_ID } from "~/lib/meta";
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
 declare global {
-  interface Window { fbq?: Fbq; _fbq?: Fbq }
+  interface Window { fbq?: Fbq; _fbq?: Fbq; dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
 }
 
 function readConsent(): "evet" | "hayir" | null {
@@ -36,7 +36,27 @@ function loadPixel() {
   window.fbq("init", META_PIXEL_ID);
 }
 
-/** Sayfa değişimi ve dönüşüm olaylarını Meta'ya bildirir; çerez izni yoksa hiçbir şey yüklenmez. */
+function loadGoogleTag() {
+  if (window.gtag) {
+    window.gtag("consent", "update", consentState("granted"));
+    return;
+  }
+  window.dataLayer = window.dataLayer || [];
+  // gtag.js kuyrukta dizi değil "arguments" nesnesi bekler.
+  window.gtag = function () { window.dataLayer!.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", GOOGLE_TAG_ID);
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`;
+  document.head.appendChild(s);
+}
+
+function consentState(v: "granted" | "denied") {
+  return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v };
+}
+
+/** Sayfa değişimi ve dönüşüm olaylarını Meta'ya bildirir, Google Ads etiketini yükler; çerez izni yoksa hiçbir şey yüklenmez. */
 export function MetaOlcum() {
   const location = useLocation();
   const [consent, setConsent] = useState<"evet" | "hayir" | null | "yukleniyor">("yukleniyor");
@@ -49,8 +69,10 @@ export function MetaOlcum() {
   }, []);
 
   useEffect(() => {
+    if (consent === "hayir") window.gtag?.("consent", "update", consentState("denied"));
     if (consent !== "evet") return;
     loadPixel();
+    loadGoogleTag();
     const params = new URLSearchParams(location.search);
     const olay = params.get("olay");
     window.fbq!("track", "PageView");
@@ -75,7 +97,7 @@ export function MetaOlcum() {
     <div role="dialog" aria-label="Çerez tercihi" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center">
         <p className="flex-1 text-sm text-slate-700">
-          Zorunlu çerezlerin yanında, reklamlarımızın işe yarayıp yaramadığını ölçmek için Meta (Facebook, Instagram) çerezlerini kullanmak istiyoruz. İzin vermezsen site aynı şekilde çalışır.{" "}
+          Zorunlu çerezlerin yanında, reklamlarımızın işe yarayıp yaramadığını ölçmek için Meta (Facebook, Instagram) ve Google çerezlerini kullanmak istiyoruz. İzin vermezsen site aynı şekilde çalışır.{" "}
           <Link to="/kvkk#cerezler" className="font-semibold text-brand-700 underline">Ayrıntılar</Link>
         </p>
         <div className="flex gap-2 *:flex-1 *:py-2.5 sm:*:flex-none sm:*:py-2">
