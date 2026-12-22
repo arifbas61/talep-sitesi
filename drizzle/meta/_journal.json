@@ -92,6 +92,13 @@
       "when": 1797784529824,
       "tag": "0012_seed_yeni_hizmetler",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797944400000,
+      "tag": "0013_aranan_adlar",
+      "breakpoints": true
     }
   ]
 }
