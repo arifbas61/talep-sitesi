@@ -1,8 +1,11 @@
 // Meta (Facebook/Instagram) reklam ölçümü. Piksel kimliği herkese açıktır.
+// Google Ads etiketi de aynı izne bağlıdır.
+export const GOOGLE_TAG_ID = "AW-18650264981";
 // Ölçüm yalnızca ziyaretçi çerez bannerında "Kabul et" derse çalışır (KVKK açık rıza).
 export const META_PIXEL_ID = "1042959425542767";
-export const CONSENT_COOKIE = "cerez_izni";
-export const CONSENT_KEY = "cerez-izni";
+// Ölçüm sağlayıcısı değişince sondaki sayı artırılır; izin herkese yeniden sorulur.
+export const CONSENT_COOKIE = "cerez_izni_2";
+export const CONSENT_KEY = "cerez-izni-2";
 
 /** Bir yönlendirme adresine ölçüm olayı kimliği ekler (tarayıcı ve sunucu aynı olayı tek sayar). */
 export function withEvent(url: string, eventId: string) {
