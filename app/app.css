@@ -20,6 +20,19 @@ body {
   @apply bg-cream text-ink antialiased;
 }
 
+@layer base {
+  /* Uzun adlar ızgara sütununu ekrandan taşırmasın. */
+  .grid > * { min-width: 0; }
+  body { overflow-wrap: break-word; }
+}
+
+/* iPhone, 16 pikselden küçük yazılı kutuya dokununca sayfayı büyütür; telefonda en az 16 piksel kullan. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"], [type="file"], .text-lg),
+  select,
+  textarea { font-size: 16px; }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }

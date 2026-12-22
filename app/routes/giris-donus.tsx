@@ -1,3 +1,4 @@
+import { pageUrl } from "~/lib/page-url";
 import { Link, redirect } from "react-router";
 import type { Route } from "./+types/giris-donus";
 import { SITE } from "~/config";
@@ -20,7 +21,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const next = r.sonra || (r.created ? (r.accountType === "company" ? "/hesabim?hosgeldin=firma" : "/hesabim?hosgeldin=1") : "/hesabim");
   if (r.created && next.includes("hosgeldin=")) {
     const eventId = `kayit-${r.userId}`;
-    await sendMetaEvent(request, { name: "CompleteRegistration", eventId, sourceUrl: request.url, customData: { content_name: r.accountType === "company" ? "hizmet veren" : "hizmet alan" } });
+    await sendMetaEvent(request, { name: "CompleteRegistration", eventId, sourceUrl: pageUrl(request).href, customData: { content_name: r.accountType === "company" ? "hizmet veren" : "hizmet alan" } });
     throw redirect(withEvent(next, eventId), { headers });
   }
   throw redirect(next, { headers });

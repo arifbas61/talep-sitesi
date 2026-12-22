@@ -61,16 +61,16 @@ export default function FirmaDetay({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
       <div className="flex flex-wrap items-center gap-5 rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
         {c.logoUrl ? (
-          <img src={c.logoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
+          <img src={c.logoUrl} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-1 ring-slate-200" />
         ) : (
-          <div className="grid h-20 w-20 place-items-center rounded-2xl bg-brand-600 text-3xl font-extrabold text-white">{c.title.charAt(0)}</div>
+          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-brand-600 text-3xl font-extrabold text-white">{c.title.charAt(0)}</div>
         )}
-        <div className="flex-1">
+        <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{c.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">✓ {providerBadge(c.kind)}</span>
             {city && <span className="text-slate-600">📍 {city}</span>}
-            <span className="text-slate-500">· {c.memberSince} yılından beri üye</span>
+            <span className="text-slate-500">{c.memberSince} yılından beri üye</span>
             {c.ratingCount > 0 && <span className="font-semibold text-ink">★ {c.ratingAvg.toFixed(1)} ({c.ratingCount} değerlendirme)</span>}
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function FirmaDetay({ loaderData }: Route.ComponentProps) {
             </div>
           </section>
           <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 className="text-lg font-bold text-ink">Değerlendirmeler</h2>
               {c.ratingCount > 0 && <p className="text-sm text-slate-500"><b className="text-ink">★ {c.ratingAvg.toFixed(1)}</b> · {c.ratingCount} değerlendirme</p>}
             </div>

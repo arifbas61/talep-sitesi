@@ -39,13 +39,13 @@ export default function Bildirimler({ loaderData }: Route.ComponentProps) {
   const { rows } = loaderData;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div>
           <Link to="/hesabim" className="text-sm text-slate-500 hover:text-brand-700">← Hesabım</Link>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Bildirimler</h1>
         </div>
         {rows.some((r) => r.unread) && (
-          <Form method="post"><input type="hidden" name="intent" value="hepsi" /><button className="text-sm font-semibold text-brand-700 hover:underline">Hepsini okundu yap</button></Form>
+          <Form method="post"><input type="hidden" name="intent" value="hepsi" /><button className="py-2 text-sm font-semibold text-brand-700 hover:underline">Hepsini okundu yap</button></Form>
         )}
       </div>
       {rows.length === 0 ? (
@@ -58,7 +58,7 @@ export default function Bildirimler({ loaderData }: Route.ComponentProps) {
                 <input type="hidden" name="id" value={n.id} />
                 <button className={`flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-slate-50 ${n.unread ? "bg-brand-50/50" : ""}`}>
                   <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${n.unread ? "bg-brand-600" : "bg-transparent"}`} />
-                  <span className="flex-1">
+                  <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink">{n.title}</span>
                     <span className="mt-0.5 block text-sm text-slate-600">{n.text}</span>
                   </span>

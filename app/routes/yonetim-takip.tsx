@@ -58,7 +58,7 @@ function Card({ r, done }: { r: Row; done?: boolean }) {
       </div>
       <Form method="post" className="mt-3 flex flex-wrap items-center gap-2">
         <input type="hidden" name="id" value={r.id} />
-        <input name="note" defaultValue={r.note ?? ""} placeholder="Not: kimi aradın, ne dedi?" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500" />
+        <input name="note" defaultValue={r.note ?? ""} placeholder="Not: kimi aradın, ne dedi?" className="min-w-0 flex-1 basis-48 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500" />
         <button name="intent" value="not" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Notu kaydet</button>
         {done ? (
           <button name="intent" value="geri" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">Listeye geri al</button>

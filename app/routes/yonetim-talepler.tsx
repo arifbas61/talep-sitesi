@@ -79,11 +79,11 @@ export default function YonetimTalepler({ loaderData: d }: Route.ComponentProps)
         {d.list.map((r) => (
           <article key={r.id} className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/70">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${REQUEST_STATUS[r.status]?.cls}`}>{REQUEST_STATUS[r.status]?.label}</span>
                 <h2 className="mt-2 font-bold text-ink">{r.service} · {r.city}</h2>
                 <p className="mt-1 line-clamp-2 text-sm text-slate-600">{r.description}</p>
-                <p className="mt-1 text-xs text-slate-500">{r.user} ({r.email}) · {new Date(r.createdAt).toLocaleString("tr-TR")} · {r.offerCount} teklif</p>
+                <p className="mt-1 text-xs text-slate-500 [overflow-wrap:anywhere]">{r.user} ({r.email}) · {new Date(r.createdAt).toLocaleString("tr-TR")} · {r.offerCount} teklif</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {["pending_review", "rejected"].includes(r.status) && (
@@ -93,8 +93,8 @@ export default function YonetimTalepler({ loaderData: d }: Route.ComponentProps)
                 {["open", "pending_review"].includes(r.status) && (
                   <Form method="post" className="flex gap-2" onSubmit={(e) => { if (!confirm("Bu talep yayından kaldırılsın mı? Firmalar artık göremez.")) e.preventDefault(); }}>
                     <input type="hidden" name="id" value={r.id} /><input type="hidden" name="intent" value="kapat" />
-                    <input name="reason" placeholder="Neden (isteğe bağlı)" className="w-40 rounded-full border border-slate-200 px-3 py-2 text-sm" />
-                    <button className="rounded-full px-4 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200">Yayından kaldır</button>
+                    <input name="reason" placeholder="Neden (isteğe bağlı)" className="w-40 min-w-0 flex-1 rounded-full border border-slate-200 px-3 py-2 text-sm" />
+                    <button className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200">Yayından kaldır</button>
                   </Form>
                 )}
               </div>

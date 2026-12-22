@@ -32,9 +32,9 @@ export default function Il({ loaderData }: Route.ComponentProps) {
         {sectors.map((s) => (
           <section key={s.id}>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><span>{s.icon}</span>{s.name}</h2>
-            <ul className="mt-3 space-y-1.5 border-l border-slate-200 pl-4">
+            <ul className="mt-3 border-l md:space-y-1.5 border-slate-200 pl-4">
               {s.services.map((v) => (
-                <li key={v.id}><Link to={`/il/${city.slug}/${v.slug}`} className="text-slate-600 hover:text-brand-700">{city.name} {v.name}</Link></li>
+                <li key={v.id}><Link to={`/il/${city.slug}/${v.slug}`} className="block py-1.5 text-slate-600 hover:text-brand-700 md:inline md:py-0">{city.name} {v.name}</Link></li>
               ))}
             </ul>
           </section>

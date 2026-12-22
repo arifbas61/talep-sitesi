@@ -149,9 +149,9 @@ export default function FirmaTalepler({ loaderData: d }: Route.ComponentProps) {
         <Link to="?sekme=acik" className={`rounded-full px-4 py-2 text-sm font-semibold ${d.sekme === "acik" ? "bg-ink text-white" : "bg-white ring-1 ring-slate-200"}`}>Açık talepler</Link>
         <Link to="?sekme=tekliflerim" className={`rounded-full px-4 py-2 text-sm font-semibold ${d.sekme === "tekliflerim" ? "bg-ink text-white" : "bg-white ring-1 ring-slate-200"}`}>Tekliflerim ({d.myOfferCount})</Link>
         {d.sekme === "acik" && d.svcNames.length > 1 && (
-          <form className="ml-auto">
+          <form className="w-full sm:ml-auto sm:w-auto">
             <input type="hidden" name="sekme" value="acik" />
-            <select name="hizmet" defaultValue={d.svcFilter ?? ""} onChange={(e) => e.currentTarget.form?.submit()} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">
+            <select name="hizmet" defaultValue={d.svcFilter ?? ""} onChange={(e) => e.currentTarget.form?.submit()} className="w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm sm:max-w-xs">
               <option value="">Tüm hizmetlerim</option>
               {d.svcNames.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>

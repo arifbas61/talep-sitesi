@@ -69,7 +69,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-ink/50">Bugün en çok:</span>
               {popularServices.slice(0, 5).map((s) => (
-                <Link key={s.slug} to={`/hizmet/${s.slug}`} className="rounded-full bg-white px-3 py-1 font-semibold text-ink/80 ring-1 ring-ink/10 hover:text-brand-700 hover:ring-brand-500">{s.name}</Link>
+                <Link key={s.slug} to={`/hizmet/${s.slug}`} className="rounded-full bg-white px-3 py-2 font-semibold md:py-1 text-ink/80 ring-1 ring-ink/10 hover:text-brand-700 hover:ring-brand-500">{s.name}</Link>
               ))}
             </div>
           </div>
@@ -102,12 +102,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {recent.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-20">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div>
               <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Son talepler</h2>
               <p className="mt-2 text-ink/60">Şu an birtalep'te açılan işler. Kişisel bilgiler gizli, detayları yalnızca onaylı hizmet verenler görür.</p>
             </div>
-            <Link to="/son-talepler" className="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700">Tümünü gör →</Link>
+            <Link to="/son-talepler" className="shrink-0 py-1.5 text-sm font-semibold text-brand-600 md:py-0 hover:text-brand-700">Tümünü gör →</Link>
           </div>
           <div className="mt-8"><RecentRequestList items={recent} /></div>
         </section>

@@ -20,12 +20,12 @@ export function ProviderList({ list, requestHref, narrow }: { list: ProviderCard
         <li key={p.slug} className="flex flex-col rounded-3xl bg-white p-5 ring-1 ring-slate-200/70">
           <div className="flex items-center gap-3">
             {p.logo ? (
-              <img src={p.logo} alt="" className="h-12 w-12 rounded-xl object-cover ring-1 ring-slate-200" />
+              <img src={p.logo} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" />
             ) : (
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-100 text-lg font-bold text-brand-700">{p.title.charAt(0)}</span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-100 text-lg font-bold text-brand-700">{p.title.charAt(0)}</span>
             )}
             <div className="min-w-0">
-              <Link to={`/firma/${p.slug}`} className="block truncate font-bold text-ink hover:underline">{p.title}</Link>
+              <Link to={`/firma/${p.slug}`} className="line-clamp-2 font-bold text-ink hover:underline">{p.title}</Link>
               <p className="text-xs text-slate-500">
                 <span className="font-semibold text-emerald-700">✓ {providerBadge(p.kind)}</span>
                 {p.city && <> · 📍 {p.city}</>}
@@ -41,9 +41,9 @@ export function ProviderList({ list, requestHref, narrow }: { list: ProviderCard
               {p.services.map((s) => <span key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{s}</span>)}
             </div>
           )}
-          <div className="mt-auto flex gap-2 pt-4 text-sm">
-            <Link to={`/firma/${p.slug}`} className="rounded-full px-3 py-1.5 font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Profili gör</Link>
-            <Link to={`${requestHref}${requestHref.includes("?") ? "&" : "?"}firma=${p.slug}`} className="rounded-full bg-accent-500 px-3 py-1.5 font-semibold text-ink hover:brightness-95">Bu firmadan teklif al</Link>
+          <div className="mt-auto flex flex-wrap gap-2 pt-4 text-sm">
+            <Link to={`/firma/${p.slug}`} className="rounded-full px-3 py-2 font-semibold md:py-1.5 text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Profili gör</Link>
+            <Link to={`${requestHref}${requestHref.includes("?") ? "&" : "?"}firma=${p.slug}`} className="rounded-full bg-accent-500 px-3 py-2 font-semibold md:py-1.5 text-ink hover:brightness-95">Bu firmadan teklif al</Link>
           </div>
         </li>
       ))}

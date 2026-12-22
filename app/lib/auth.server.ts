@@ -2,6 +2,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { redirect } from "react-router";
 import { authAttempts, sessions, users, verificationTokens } from "~/db/schema";
 import { getDb } from "./db.server";
+import { pageUrl } from "./page-url";
 
 /* ---------- Şifre ---------- */
 
@@ -123,7 +124,7 @@ export async function getUser(request: Request): Promise<CurrentUser | null> {
 export async function requireUser(request: Request) {
   const user = await getUser(request);
   if (!user) {
-    const url = new URL(request.url);
+    const url = pageUrl(request);
     throw redirect(`/giris?sonra=${encodeURIComponent(url.pathname + url.search)}`);
   }
   return user;

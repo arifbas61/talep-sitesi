@@ -78,7 +78,7 @@ export function MetaOlcum() {
           Zorunlu çerezlerin yanında, reklamlarımızın işe yarayıp yaramadığını ölçmek için Meta (Facebook, Instagram) çerezlerini kullanmak istiyoruz. İzin vermezsen site aynı şekilde çalışır.{" "}
           <Link to="/kvkk#cerezler" className="font-semibold text-brand-700 underline">Ayrıntılar</Link>
         </p>
-        <div className="flex gap-2">
+        <div className="flex gap-2 *:flex-1 *:py-2.5 sm:*:flex-none sm:*:py-2">
           <button type="button" onClick={() => { saveConsent("hayir"); setConsent("hayir"); }} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Reddet</button>
           <button type="button" onClick={() => { saveConsent("evet"); setConsent("evet"); }} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Kabul et</button>
         </div>

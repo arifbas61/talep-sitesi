@@ -1,3 +1,4 @@
+import { pageUrl } from "~/lib/page-url";
 import { data } from "react-router";
 import type { Route } from "./+types/yasal";
 import { COMPANY, SITE } from "~/config";
@@ -111,7 +112,7 @@ const DOCS: Record<string, Doc> = {
 };
 
 export function loader({ request }: Route.LoaderArgs) {
-  const doc = DOCS[new URL(request.url).pathname.replace(/^\/|\/$/g, "")];
+  const doc = DOCS[pageUrl(request).pathname.replace(/^\/|\/$/g, "")];
   if (!doc) throw data(null, 404);
   return { doc };
 }

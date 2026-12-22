@@ -1,4 +1,4 @@
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import type { Route } from "./+types/firma-talep";
 import { and, eq, sql } from "drizzle-orm";
 import { SITE } from "~/config";
@@ -165,7 +165,7 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
   const busy = nav.state === "submitting";
   const e = (actionData && "errors" in actionData ? actionData.errors : {}) as Errors;
   const r = d.r;
-  const sent = typeof window !== "undefined" && new URLSearchParams(location.search).has("gonderildi");
+  const sent = useSearchParams()[0].has("gonderildi");
   const when = /^\d{4}-\d{2}-\d{2}$/.test(r.neededDate ?? "") ? dateTr(r.neededDate!) : r.neededDate;
   const editable = r.open && (!d.offer || ["active", "withdrawn"].includes(d.offer.status));
   const input = "w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
@@ -173,6 +173,7 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
       <Link to="/firma/talepler" className="text-sm text-slate-500 hover:text-brand-700">← İş fırsatları</Link>
+      {sent && <div className="mt-4"><Alert kind="success">Teklifin müşteriye iletildi. Müşteri cevap verince haber vereceğiz.</Alert></div>}
       <div className="mt-4 grid gap-6 md:grid-cols-[1fr_380px]">
         <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
           <p className="text-sm font-semibold text-brand-700">{r.service}</p>
@@ -219,7 +220,6 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
 
         <aside>
           <div className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:sticky md:top-24">
-            {sent && <div className="mb-4"><Alert kind="success">Teklifin müşteriye iletildi. Müşteri cevap verince haber vereceğiz.</Alert></div>}
             {e.form && <div className="mb-4"><Alert>{e.form}</Alert></div>}
             {d.offer && d.offer.status !== "active" && d.offer.status !== "withdrawn" && (
               <div>
@@ -234,7 +234,7 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-semibold text-slate-700">Fiyat</span>
                   <div className="flex items-center rounded-xl border border-slate-200 px-4 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
-                    <input name="price" inputMode="decimal" defaultValue={d.offer?.price ?? ""} placeholder="0" className="w-full py-3 text-lg font-bold outline-none" />
+                    <input name="price" inputMode="decimal" defaultValue={d.offer?.price ?? ""} placeholder="0" className="w-full min-w-0 py-3 text-lg font-bold outline-none" />
                     <span className="text-slate-500">TL</span>
                   </div>
                   {e.price && <span className="mt-1 block text-sm text-red-600">{e.price}</span>}
@@ -248,7 +248,7 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
                   <textarea name="message" rows={5} defaultValue={d.offer?.message ?? ""} placeholder="Fiyata neler dahil, işi nasıl yaparsın, ne zaman başlayabilirsin?" className={input} />
                   {e.message && <span className="mt-1 block text-sm text-red-600">{e.message}</span>}
                 </label>
-                <label className="block text-sm"><span className="mb-1.5 block font-semibold text-slate-700">Teklif dosyası <span className="font-normal text-slate-400">(isteğe bağlı, PDF ya da resim)</span></span><input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="text-xs" />{e.file && <span className="mt-1 block text-red-600">{e.file}</span>}
+                <label className="block text-sm"><span className="mb-1.5 block font-semibold text-slate-700">Teklif dosyası <span className="font-normal text-slate-400">(isteğe bağlı, PDF ya da resim)</span></span><input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="block w-full text-xs" />{e.file && <span className="mt-1 block text-red-600">{e.file}</span>}
                   {d.offer?.fileUrl && <a href={d.offer.fileUrl} target="_blank" rel="noreferrer" className="mt-1 block text-brand-700 underline">Yüklü dosyayı gör</a>}</label>
                 <button disabled={busy} className="w-full rounded-full bg-accent-500 px-6 py-3.5 font-bold text-ink hover:brightness-95 disabled:opacity-60">{busy ? "Gönderiliyor…" : d.offer?.status === "active" ? "Teklifi güncelle" : "Teklifi gönder"}</button>
                 <p className="text-center text-xs text-slate-500">Teklif vermek ücretsizdir. İletişim bilgilerin müşteri kabul edince paylaşılır.</p>
@@ -259,7 +259,7 @@ export default function FirmaTalep({ loaderData: d, actionData }: Route.Componen
             {d.offer?.status === "active" && (
               <Form method="post" className="mt-3" onSubmit={(ev) => { if (!confirm("Teklifini geri çekmek istiyor musun?")) ev.preventDefault(); }}>
                 <input type="hidden" name="intent" value="geri-cek" />
-                <button className="w-full text-sm font-semibold text-slate-500 hover:text-red-600">Teklifimi geri çek</button>
+                <button className="w-full py-2 text-sm font-semibold text-slate-500 hover:text-red-600">Teklifimi geri çek</button>
               </Form>
             )}
           </div>

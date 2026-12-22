@@ -36,9 +36,9 @@ export function RecentRequestList({ items }: { items: RecentRequestView[] }) {
           </p>
           <div className="mt-3 flex flex-wrap gap-2 pt-1 text-xs font-semibold">
             {r.status === "open" && (
-              <Link to={`/firma/talepler/${r.id}`} className="rounded-full bg-accent-500 px-3 py-1.5 text-ink hover:brightness-95" title="Bu işi yapan usta ve firmalar için">Hizmet veriyorum: teklif ver</Link>
+              <Link to={`/firma/talepler/${r.id}`} className="rounded-full bg-accent-500 px-3 py-2 md:py-1.5 text-ink hover:brightness-95" title="Bu işi yapan usta ve firmalar için">Hizmet veriyorum: teklif ver</Link>
             )}
-            <Link to={`/talep-olustur?hizmet=${r.serviceSlug}&il=${r.citySlug}`} className="rounded-full px-3 py-1.5 text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50" title="Aynı hizmete ihtiyacın varsa">Hizmet alıyorum: talep oluştur</Link>
+            <Link to={`/talep-olustur?hizmet=${r.serviceSlug}&il=${r.citySlug}`} className="rounded-full px-3 py-2 text-brand-700 md:py-1.5 ring-1 ring-brand-200 hover:bg-brand-50" title="Aynı hizmete ihtiyacın varsa">Hizmet alıyorum: talep oluştur</Link>
           </div>
         </li>
       ))}

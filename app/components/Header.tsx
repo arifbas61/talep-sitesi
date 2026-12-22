@@ -35,13 +35,19 @@ type NavSector = { name: string; slug: string; icon: string };
 
 export type HeaderUser = { name: string; accountType: "customer" | "company"; unread?: number } | null;
 
-function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
+function BellLink({ user }: { user: NonNullable<HeaderUser> }) {
   return (
-    <>
-    <Link to="/bildirimler" aria-label={`Bildirimler${user.unread ? ` (${user.unread} okunmamış)` : ""}`} className="relative grid h-9 w-9 place-items-center rounded-full text-slate-600 ring-1 ring-slate-200 hover:bg-white">
+    <Link to="/bildirimler" aria-label={`Bildirimler${user.unread ? ` (${user.unread} okunmamış)` : ""}`} className="relative grid h-10 w-10 md:h-9 md:w-9 place-items-center rounded-full text-slate-600 ring-1 ring-slate-200 hover:bg-white">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
       {user.unread ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-ink">{user.unread > 9 ? "9+" : user.unread}</span> : null}
     </Link>
+  );
+}
+
+function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
+  return (
+    <>
+    <BellLink user={user} />
     <Link to="/hesabim" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-white">
       <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{user.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
       Hesabım
@@ -52,6 +58,7 @@ function UserChip({ user }: { user: NonNullable<HeaderUser> }) {
 
 export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; user?: HeaderUser }) {
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   const location = useLocation();
   // Sayfa değişince mobil menüyü kapat.
   useEffect(() => setOpen(false), [location.pathname, location.search]);
@@ -74,28 +81,34 @@ export function Header({ sectors = [], user = null }: { sectors?: NavSector[]; u
             <Link to="/talep-olustur" className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">Talep oluştur</Link>
           )}
         </div>
-        <button onClick={() => setOpen(!open)} className="rounded-lg p-2 text-slate-700 md:hidden" aria-label="Menüyü aç">
+        <div className="flex items-center gap-1 md:hidden">
+        {user && <BellLink user={user} />}
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Menüyü kapat" : "Menüyü aç"} className="-mr-2 grid h-11 w-11 place-items-center rounded-lg text-slate-700">
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
         </button>
+        </div>
       </div>
       {sectors.length > 0 && <SectorStrip sectors={sectors} />}
+      {/* Menü ekrandan uzun olabilir: kendi içinde kayar, işlem düğmeleri en üstte durur. */}
       {open && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          {nav.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 font-medium text-slate-700">{n.label}</Link>
-          ))}
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Sektörler</p>
-          {sectors.map((s) => (
-            <Link key={s.slug} to={`/sektor/${s.slug}`} onClick={() => setOpen(false)} className="block py-1.5 text-slate-700">{s.icon} {s.name}</Link>
-          ))}
-          <div className="mt-3 flex gap-3">
-            <Link to={user ? "/hesabim" : "/giris"} onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg border border-slate-300 py-2 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
+        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-8 pt-4 shadow-lg md:hidden">
+          <div className="flex gap-3">
+            <Link to={user ? "/hesabim" : "/giris"} onClick={close} className="min-w-0 flex-1 rounded-lg border border-slate-300 py-2.5 text-center font-semibold">{user ? "Hesabım" : "Giriş yap"}</Link>
             {user?.accountType === "company" ? (
-              <Link to="/firma/talepler" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">İş fırsatları</Link>
+              <Link to="/firma/talepler" onClick={close} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2.5 text-center font-semibold text-white">İş fırsatları</Link>
             ) : (
-              <Link to="/talep-olustur" onClick={() => setOpen(false)} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2 text-center font-semibold text-white">Talep oluştur</Link>
+              <Link to="/talep-olustur" onClick={close} className="min-w-0 flex-1 rounded-lg bg-brand-600 py-2.5 text-center font-semibold text-white">Talep oluştur</Link>
             )}
           </div>
+          <div className="mt-3">
+            {[...(user ? [user.accountType === "company" ? { to: "/hesabim/firma", label: "Hizmet veren profilim" } : { to: "/taleplerim", label: "Taleplerim" }] : []), ...nav].map((n) => (
+              <Link key={n.to} to={n.to} onClick={close} className="block py-2.5 font-medium text-slate-700">{n.label}</Link>
+            ))}
+          </div>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Sektörler</p>
+          {sectors.map((s) => (
+            <Link key={s.slug} to={`/sektor/${s.slug}`} onClick={close} className="block py-2.5 text-slate-700">{s.icon} {s.name}</Link>
+          ))}
         </div>
       )}
     </header>

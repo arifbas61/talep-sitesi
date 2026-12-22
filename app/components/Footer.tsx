@@ -12,7 +12,7 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
         </div>
         <div>
           <p className="font-semibold text-white">Hizmet alanları</p>
-          <ul className="mt-3 space-y-2 text-white/60">
+          <ul className="mt-3 space-y-1 text-white/60 md:space-y-2 [&_a]:inline-block [&_a]:py-1.5 md:[&_a]:py-0 [&_button]:py-1.5 md:[&_button]:py-0">
             <li><Link to="/hizmetler">Tüm hizmetler</Link></li>
             <li><Link to="/firmalar">Firmalar ve ustalar</Link></li>
             <li><Link to="/nasil-calisir">Nasıl çalışır?</Link></li>
@@ -25,7 +25,7 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
         </div>
         <div>
           <p className="font-semibold text-white">Hizmet verenler için</p>
-          <ul className="mt-3 space-y-2 text-white/60">
+          <ul className="mt-3 space-y-1 text-white/60 md:space-y-2 [&_a]:inline-block [&_a]:py-1.5 md:[&_a]:py-0 [&_button]:py-1.5 md:[&_button]:py-0">
             {user?.accountType === "company" ? (
               <>
                 <li><Link to="/firma/talepler">İş fırsatları</Link></li>
@@ -43,7 +43,7 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
         </div>
         <div>
           <p className="font-semibold text-white">Kurumsal</p>
-          <ul className="mt-3 space-y-2 text-white/60">
+          <ul className="mt-3 space-y-1 text-white/60 md:space-y-2 [&_a]:inline-block [&_a]:py-1.5 md:[&_a]:py-0 [&_button]:py-1.5 md:[&_button]:py-0">
             <li><Link to="/kvkk" className="hover:text-white">KVKK aydınlatma metni</Link></li>
             <li><Link to="/kullanim-kosullari" className="hover:text-white">Kullanım koşulları</Link></li>
             <li><Link to="/kvkk#cerezler" className="hover:text-white">Çerez politikası</Link></li>
