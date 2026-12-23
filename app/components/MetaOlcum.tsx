@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { CONSENT_COOKIE, CONSENT_KEY, GOOGLE_TAG_ID, META_PIXEL_ID } from "~/lib/meta";
+import { CONSENT_COOKIE, CONSENT_KEY, GOOGLE_DONUSUM_KAYIT, GOOGLE_DONUSUM_TALEP, GOOGLE_TAG_ID, META_PIXEL_ID } from "~/lib/meta";
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
 declare global {
@@ -77,6 +77,8 @@ export function MetaOlcum() {
     const olay = params.get("olay");
     window.fbq!("track", "PageView");
     if (olay) {
+      const donusum = params.get("yeni") === "1" ? GOOGLE_DONUSUM_TALEP : params.get("hosgeldin") ? GOOGLE_DONUSUM_KAYIT : null;
+      if (donusum) window.gtag!("event", "conversion", { send_to: donusum, transaction_id: olay });
       if (params.get("yeni") === "1") window.fbq!("track", "Lead", {}, { eventID: olay });
       else if (params.get("hosgeldin") === "firma") window.fbq!("track", "CompleteRegistration", { content_name: "hizmet veren" }, { eventID: olay });
       else if (params.get("hosgeldin")) window.fbq!("track", "CompleteRegistration", { content_name: "hizmet alan" }, { eventID: olay });
