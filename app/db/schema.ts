@@ -371,3 +371,24 @@ export const testFeedback = sqliteTable("test_feedback", {
   device: text("device"),
   createdAt: createdAt(),
 });
+
+/* ---------- Anlık (telefon) bildirimi ---------- */
+
+/** Bir cihazın bildirim aboneliği. Oturuma bağlı: çıkış yapılınca kendiliğinden silinir. */
+export const pushSubscriptions = sqliteTable(
+  "push_subscriptions",
+  {
+    endpoint: text("endpoint").primaryKey(),
+    sessionId: text("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("push_session_idx").on(t.sessionId)],
+);
+
+/** Uygulamanın kendi ürettiği anahtarlar (ör. bildirim imzalama anahtarı). */
+export const appKeys = sqliteTable("app_keys", {
+  name: text("name").primaryKey(),
+  value: text("value").notNull(),
+});

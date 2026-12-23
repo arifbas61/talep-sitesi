@@ -18,6 +18,7 @@ export function Footer({ user = null }: { user?: HeaderUser }) {
             <li><Link to="/firmalar">Firmalar ve ustalar</Link></li>
             <li><Link to="/nasil-calisir">Nasıl çalışır?</Link></li>
             <li><button type="button" onClick={() => window.dispatchEvent(new Event(TUR_OLAYI))}>Tanıtım turu</button></li>
+            <li><Link to="/uygulama">Uygulamayı indir</Link></li>
             <li><Link to="/iller">İllere göre hizmetler</Link></li>
             <li><Link to="/il/istanbul/evden-eve-nakliyat">İstanbul Evden Eve Nakliyat</Link></li>
             <li><Link to="/il/istanbul/boya-badana">İstanbul Boya Badana</Link></li>
