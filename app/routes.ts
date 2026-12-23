@@ -4,6 +4,7 @@ export default [
   route("robots.txt", "routes/robots.ts"),
   route("sitemap.xml", "routes/sitemap-index.ts"),
   route("sitemaps/:parca", "routes/sitemap-part.ts"),
+  route("bildirim-aboneligi", "routes/bildirim-aboneligi.ts"),
   layout("routes/_site.tsx", [
     index("routes/home.tsx"),
     route("hizmetler", "routes/hizmetler.tsx"),
@@ -43,6 +44,7 @@ export default [
     route("firma/talepler/:id", "routes/firma-talep.tsx"),
     route("mesaj/:talep/:firma?", "routes/mesaj.tsx"),
     route("bildirimler", "routes/bildirimler.tsx"),
+    route("uygulama", "routes/uygulama.tsx"),
     route("dosya/*", "routes/dosya.tsx"),
     route("kvkk", "routes/yasal.tsx", { id: "yasal-kvkk" }),
     route("kullanim-kosullari", "routes/yasal.tsx", { id: "yasal-kosullar" }),

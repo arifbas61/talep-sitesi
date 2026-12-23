@@ -3,6 +3,7 @@ import type { Route } from "./+types/_site";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { TanitimTuru } from "~/components/TanitimTuru";
+import { UygulamaHazirlik } from "~/components/Uygulama";
 import { getDb } from "~/lib/db.server";
 import { sectors } from "~/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -28,6 +29,7 @@ export default function SiteLayout({ loaderData }: Route.ComponentProps) {
       </main>
       <Footer user={loaderData.user} />
       <TanitimTuru user={loaderData.user} />
+      <UygulamaHazirlik girisli={!!loaderData.user} />
     </div>
   );
 }

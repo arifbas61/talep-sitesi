@@ -1,4 +1,5 @@
 import { data, Form, Link, useSearchParams } from "react-router";
+import { UygulamaKarti } from "~/components/Uygulama";
 import type { Route } from "./+types/hesabim";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { SITE } from "~/config";
@@ -162,6 +163,8 @@ export default function Hesabim({ loaderData, actionData }: Route.ComponentProps
           )}
         </div>
       </div>
+
+      <UygulamaKarti girisli className="mt-6" />
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 md:p-7">

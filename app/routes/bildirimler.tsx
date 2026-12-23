@@ -2,6 +2,7 @@ import { Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/bildirimler";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { SITE } from "~/config";
+import { UygulamaKarti } from "~/components/Uygulama";
 import { notifications } from "~/db/schema";
 import { getDb } from "~/lib/db.server";
 import { requireUser } from "~/lib/auth.server";
@@ -48,6 +49,7 @@ export default function Bildirimler({ loaderData }: Route.ComponentProps) {
           <Form method="post"><input type="hidden" name="intent" value="hepsi" /><button className="py-2 text-sm font-semibold text-brand-700 hover:underline">Hepsini okundu yap</button></Form>
         )}
       </div>
+      <UygulamaKarti girisli className="mt-6" />
       {rows.length === 0 ? (
         <p className="mt-8 rounded-3xl bg-white p-10 text-center text-slate-500 ring-1 ring-slate-200/70">Henüz bildirimin yok.</p>
       ) : (

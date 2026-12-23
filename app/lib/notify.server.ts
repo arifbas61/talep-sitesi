@@ -3,13 +3,16 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { companies, companyRegions, companyServices, notifications, requests, services, cities, users } from "~/db/schema";
 import { getDb } from "./db.server";
 import { sendNoticeEmail } from "./email.server";
+import { sendPush } from "./push.server";
 
 export type NoticePayload = { title: string; text: string; url: string };
 
-/** Site içi bildirim kaydeder ve isteğe bağlı olarak e-posta gönderir (yanıtı bekletmeden). */
+/** Site içi bildirim kaydeder, açık cihazlara anlık bildirim yollar ve isteğe bağlı olarak e-posta gönderir (yanıtı bekletmeden). */
 export async function notify(userId: string, type: string, p: NoticePayload, opts: { email?: boolean; origin?: string; button?: string } = {}) {
   const db = getDb();
   await db.insert(notifications).values({ id: crypto.randomUUID(), userId, type, payloadJson: JSON.stringify(p) });
+  const push = sendPush(userId, p);
+  try { waitUntil(push); } catch { await push; }
   if (opts.email && opts.origin) {
     const u = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, userId)).get();
     if (u) {
