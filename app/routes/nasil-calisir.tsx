@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { SITE } from "~/config";
 import { seo } from "~/lib/seo";
+import { TUR_OLAYI } from "~/components/TanitimTuru";
 
 export function meta() {
   return seo({ title: `Nasıl çalışır? | ${SITE.name}`, description: "Bir talep yaz, onaylı firma ve ustalardan teklifler gelsin, karşılaştır ve seç. birtalep adım adım nasıl çalışır?", path: "/nasil-calisir" });
@@ -23,6 +24,9 @@ export default function NasilCalisir() {
     <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="text-center text-3xl font-bold text-slate-900 md:text-4xl">Nasıl çalışır?</h1>
       <p className="mt-3 text-center text-slate-600">Hizmet almak ücretsizdir ve hiçbir teklifi kabul etme zorunluluğu yoktur.</p>
+      <div className="mt-5 text-center">
+        <button type="button" onClick={() => window.dispatchEvent(new Event(TUR_OLAYI))} className="rounded-full bg-accent-500 px-6 py-3 font-semibold text-ink hover:brightness-95">▶ Tanıtım turunu başlat</button>
+      </div>
 
       <h2 className="mt-12 text-xl font-semibold text-slate-900">Hizmet almak isteyenler için</h2>
       <ol className="mt-5 grid gap-5 md:grid-cols-2">
