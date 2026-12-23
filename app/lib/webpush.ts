@@ -65,5 +65,6 @@ export function allowedEndpoint(endpoint: string, dev: boolean) {
   if (dev && u.hostname === "localhost") return true;
   if (u.protocol !== "https:" || u.port) return false;
   const h = u.hostname;
-  return h === "fcm.googleapis.com" || h === "web.push.apple.com" || h.endsWith(".push.apple.com") || h.endsWith(".push.services.mozilla.com") || h.endsWith(".notify.windows.com");
+  // Yeni Chrome sürümleri fcm.googleapis.com yerine jmt17.google.com gibi adresler veriyor.
+  return h === "fcm.googleapis.com" || /^jmt\d+\.google\.com$/.test(h) || h === "web.push.apple.com" || h.endsWith(".push.apple.com") || h.endsWith(".push.services.mozilla.com") || h.endsWith(".notify.windows.com");
 }
