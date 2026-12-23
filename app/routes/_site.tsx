@@ -3,7 +3,7 @@ import type { Route } from "./+types/_site";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { TanitimTuru } from "~/components/TanitimTuru";
-import { UygulamaHazirlik } from "~/components/Uygulama";
+import { BildirimCubugu, IndirSeridi, UygulamaHazirlik } from "~/components/Uygulama";
 import { getDb } from "~/lib/db.server";
 import { sectors } from "~/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -23,6 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function SiteLayout({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex min-h-screen flex-col">
+      <IndirSeridi />
       <Header sectors={loaderData.nav} user={loaderData.user} />
       <main className="flex-1">
         <Outlet />
@@ -30,6 +31,7 @@ export default function SiteLayout({ loaderData }: Route.ComponentProps) {
       <Footer user={loaderData.user} />
       <TanitimTuru user={loaderData.user} />
       <UygulamaHazirlik girisli={!!loaderData.user} />
+      <BildirimCubugu girisli={!!loaderData.user} />
     </div>
   );
 }
