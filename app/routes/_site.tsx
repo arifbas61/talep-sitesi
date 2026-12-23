@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 import type { Route } from "./+types/_site";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
+import { TanitimTuru } from "~/components/TanitimTuru";
 import { getDb } from "~/lib/db.server";
 import { sectors } from "~/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -26,6 +27,7 @@ export default function SiteLayout({ loaderData }: Route.ComponentProps) {
         <Outlet />
       </main>
       <Footer user={loaderData.user} />
+      <TanitimTuru user={loaderData.user} />
     </div>
   );
 }
