@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 /** Chrome'un "yükle" olayı sayfa açılır açılmaz gelebilir; bu yüzden modül yüklenirken dinlenir. */
 type KurulumOlayi = Event & { prompt: () => Promise<void> };
@@ -26,6 +26,26 @@ const anahtarBayt = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").rep
 async function sunucuya(method: "POST" | "DELETE", sub: PushSubscription) {
   const res = await fetch("/bildirim-aboneligi", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
   if (!res.ok) throw new Error(String(res.status));
+}
+
+/** İzin ister ve bu cihazı bildirimlere kaydeder. İzin verilmezse false döner. */
+async function bildirimAc() {
+  if ((await Notification.requestPermission()) !== "granted") return false;
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const { key } = (await (await fetch("/bildirim-aboneligi")).json()) as { key: string };
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: anahtarBayt(key) }));
+  await sunucuya("POST", sub);
+  return true;
+}
+
+async function kurulumuBaslat() {
+  const olay = kurulum;
+  if (!olay) return false;
+  kurulum = null;
+  await olay.prompt();
+  window.dispatchEvent(new Event("uygulama-durumu"));
+  return true;
 }
 
 /** Her sayfada çalışır: servis çalışanını kaydeder, açık aboneliği şu anki oturuma bağlar. */
@@ -67,10 +87,7 @@ export function UygulamaKarti({ girisli, className = "" }: { girisli: boolean; c
   }, []);
 
   async function yukle() {
-    const olay = kurulum;
-    if (!olay) return;
-    kurulum = null;
-    await olay.prompt();
+    await kurulumuBaslat();
     await yenile();
   }
 
@@ -78,14 +95,7 @@ export function UygulamaKarti({ girisli, className = "" }: { girisli: boolean; c
     setBekliyor(true);
     setMesaj("");
     try {
-      if ((await Notification.requestPermission()) === "granted") {
-        const reg = await navigator.serviceWorker.register("/sw.js");
-        await navigator.serviceWorker.ready;
-        const { key } = (await (await fetch("/bildirim-aboneligi")).json()) as { key: string };
-        const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: anahtarBayt(key) }));
-        await sunucuya("POST", sub);
-        setMesaj("Anlık bildirimler bu cihazda açıldı.");
-      }
+      if (await bildirimAc()) setMesaj("Anlık bildirimler bu cihazda açıldı.");
     } catch {
       setMesaj("Bildirim açılamadı. Biraz sonra tekrar dene.");
     }
@@ -155,5 +165,78 @@ export function UygulamaKarti({ girisli, className = "" }: { girisli: boolean; c
         {mesaj && <p role="status" className="mt-2 text-sm font-semibold text-brand-700">{mesaj}</p>}
       </div>
     </section>
+  );
+}
+
+/** Telefonda ana sayfanın en üstünde durur. Android'de dokununca kurulum başlar, diğerlerinde adımlar açılır. */
+export function IndirSeridi() {
+  const { pathname } = useLocation();
+  const git = useNavigate();
+  if (pathname !== "/") return null;
+  return (
+    <Link
+      to="/uygulama"
+      onClick={(e) => {
+        if (!kurulum) return;
+        e.preventDefault();
+        void kurulumuBaslat().catch(() => git("/uygulama"));
+      }}
+      className="flex items-center gap-3 bg-brand-700 px-4 py-2.5 text-white md:hidden [@media(display-mode:standalone)]:hidden"
+    >
+      <img src="/simge-192.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-xl ring-1 ring-white/30" />
+      <span className="flex-1 leading-tight">
+        <span className="block text-sm font-bold">birtalep uygulaması</span>
+        <span className="block text-xs text-white/85">Ücretsiz, teklifleri anında gör</span>
+      </span>
+      <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-700">Hemen indir</span>
+    </Link>
+  );
+}
+
+/** Ana ekrana eklenmiş uygulamada, bildirimler kapalıyken ana sayfanın altında durur. */
+export function BildirimCubugu({ girisli }: { girisli: boolean }) {
+  const { pathname } = useLocation();
+  const [durum, setDurum] = useState<"gizli" | "kapali" | "bekliyor" | "acildi" | "hata">("gizli");
+  useEffect(() => {
+    if (pathname !== "/" || !kuruluMu() || !bildirimDestegi() || Notification.permission === "denied") return setDurum("gizli");
+    let iptal = false;
+    void navigator.serviceWorker.getRegistration()
+      .then((reg) => reg?.pushManager.getSubscription())
+      .then((sub) => { if (!iptal) setDurum(girisli && sub && Notification.permission === "granted" ? "gizli" : "kapali"); });
+    return () => { iptal = true; };
+  }, [pathname, girisli]);
+  useEffect(() => {
+    if (durum !== "acildi") return;
+    const z = setTimeout(() => setDurum("gizli"), 4000);
+    return () => clearTimeout(z);
+  }, [durum]);
+
+  async function ac() {
+    setDurum("bekliyor");
+    try {
+      setDurum((await bildirimAc()) ? "acildi" : Notification.permission === "denied" ? "gizli" : "kapali");
+    } catch {
+      setDurum("hata");
+    }
+  }
+
+  if (durum === "gizli") return null;
+  const dugme = "shrink-0 rounded-full bg-brand-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60";
+  return (
+    <>
+      <div aria-hidden className="h-24" />
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <p role="status" className="flex-1 text-sm font-semibold leading-snug text-ink">
+            {durum === "acildi" ? "✓ Bildirimler açıldı." : durum === "hata" ? "Bildirim açılamadı. Biraz sonra tekrar dene." : girisli ? "🔔 Yeni talep, teklif ve mesajları anında öğren." : "🔔 Bildirim almak için önce giriş yap."}
+          </p>
+          {durum === "acildi" ? null : girisli ? (
+            <button type="button" onClick={ac} disabled={durum === "bekliyor"} className={dugme}>Bildirimleri aç</button>
+          ) : (
+            <Link to="/giris?sonra=/" className={dugme}>Giriş yap</Link>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
